@@ -10,6 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const me = await requireUser();
   const links = [
     { href: "/admin", label: "Leads" },
+    { href: "/admin/listings", label: "Listings" },
     ...(me.isAdmin
       ? [
           { href: "/admin/stats", label: "Stats" },

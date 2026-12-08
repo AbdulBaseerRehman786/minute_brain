@@ -19,6 +19,7 @@ export function Footer() {
         <nav aria-label="Services">
           <h2 className="footer-heading">Services</h2>
           <ul className="footer-list">
+            <li><Link href="/listings">Property listings</Link></li>
             {buckets.map((b) => (
               <li key={b.slug}>
                 <Link href={`/${b.slug}`}>{b.title}</Link>

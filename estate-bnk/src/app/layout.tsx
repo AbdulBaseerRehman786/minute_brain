@@ -19,6 +19,8 @@ export const metadata: Metadata = {
     locale: "en_PK",
   },
   twitter: { card: "summary_large_image" },
+  // Preview / not launched yet: ask search engines not to list any page.
+  ...(process.env.NEXT_PUBLIC_NOINDEX === "1" ? { robots: { index: false, follow: false } } : {}),
 };
 
 export const viewport: Viewport = {

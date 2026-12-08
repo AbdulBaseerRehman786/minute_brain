@@ -10,6 +10,7 @@ import { leadSummary } from "./lead-summary";
 
 /** What a lead looks like when it arrives from any form (and later, the chatbot). */
 export const leadInput = z.object({
+  listingId: z.string().uuid().optional(),
   bucket: z.string().refine((s) => buckets.some((b) => b.slug === s), "Unknown bucket"),
   answers: z.record(z.string(), z.union([z.string().max(500), z.array(z.string().max(200)).max(20)])),
   contact: z.object({
@@ -27,7 +28,7 @@ export const leadInput = z.object({
     website: z.string().max(200).optional(), // spam trap
   }),
   source: z.object({
-    channel: z.enum(["form", "chatbot", "valuation", "whatsapp", "other"]),
+    channel: z.enum(["form", "listing", "chatbot", "valuation", "whatsapp", "other"]),
     page: z.string().max(300).optional(),
     referrer: z.string().max(500).optional(),
     campaign: z.string().max(100).optional(),
@@ -93,13 +94,33 @@ export async function saveLead(input: LeadInput): Promise<SavedLead> {
         utm_source: input.source.sourceParam ?? null,
         utm_medium: input.source.medium ?? null,
         utm_campaign: input.source.campaign ?? null,
+        listing_id: input.listingId ?? null,
       })
       .select("id")
       .single();
     if (error) throw new Error(`Could not save lead: ${error.message}`);
     const id = data.id as string;
 
-    // Route to a broker. If routing fails, the lead is still safely saved (admin queue).
+    // An enquiry about a specific listing goes straight to the broker who owns it.
+    if (input.listingId) {
+      const { data: listing } = await db
+        .from("listings")
+        .select("broker_id, brokers(full_name, active)")
+        .eq("id", input.listingId)
+        .maybeSingle();
+      const owner = listing?.brokers as unknown as { full_name: string; active: boolean } | null;
+      if (listing?.broker_id && owner?.active) {
+        await db.from("leads").update({ assigned_broker_id: listing.broker_id, assigned_at: new Date().toISOString() }).eq("id", id);
+        await db.from("lead_events").insert({
+          lead_id: id,
+          type: "assigned",
+          detail: { broker_id: listing.broker_id, rule: "listing_owner" },
+        });
+        return { id, brokerName: owner.full_name };
+      }
+    }
+
+    // Otherwise route to a broker. If routing fails, the lead is still safely saved (admin queue).
     const { data: brokerId, error: routeError } = await db.rpc("route_lead", { p_lead_id: id });
     if (routeError) {
       console.error("route_lead failed", routeError.message);

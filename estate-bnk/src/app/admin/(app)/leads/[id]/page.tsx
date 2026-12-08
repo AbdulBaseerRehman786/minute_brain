@@ -28,7 +28,7 @@ function eventText(e: Event, brokerName: (id: unknown) => string, who: (id: stri
     case "created":
       return `Enquiry received (${d.channel ?? "form"})`;
     case "assigned":
-      return `Assigned to ${brokerName(d.broker_id)}${d.rule === "backup" ? " (backup broker)" : ""}`;
+      return `Assigned to ${brokerName(d.broker_id)}${d.rule === "backup" ? " (backup broker)" : d.rule === "listing_owner" ? " (broker for this listing)" : ""}`;
     case "unassigned":
       return "No matching broker: sent to the admin queue";
     case "reassigned":
@@ -131,6 +131,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                 </div>
               ) : null
             )}
+            {typeof answers.listing === "string" && (<div><dt>Asked about listing</dt><dd>{answers.listing}</dd></div>)}
             {lead.country && (<div><dt>Country</dt><dd>{lead.country}</dd></div>)}
             {lead.email && (<div><dt>Email</dt><dd>{lead.email}</dd></div>)}
             <div><dt>Received</dt><dd>{formatDateTime(lead.created_at)} ({timeAgo(lead.created_at)})</dd></div>
@@ -143,6 +144,9 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                 {lead.referrer && <> · came from {lead.referrer}</>}
               </dd>
             </div>
+            {lead.listing_id && (
+              <div><dt>Listing</dt><dd><Link href={`/admin/listings/${lead.listing_id}`} className="text-link">Open the listing they asked about</Link></dd></div>
+            )}
             <div><dt>Broker</dt><dd>{assigned ?? "Admin queue (unassigned)"}</dd></div>
           </dl>
 

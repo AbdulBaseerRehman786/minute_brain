@@ -848,6 +848,226 @@ p {
   }
 }
 
+
+/* ---------- Listings ---------- */
+
+.main-nav {
+  display: flex;
+  gap: 18px;
+}
+.nav-link--wide {
+  display: none;
+}
+@media (min-width: 600px) {
+  .nav-link--wide {
+    display: inline;
+  }
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.listing-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.listing-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.listing-card:hover,
+.listing-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(0, 180, 255, 0.6);
+  box-shadow: 0 12px 40px -14px rgba(0, 180, 255, 0.35);
+}
+.listing-card__img {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--surface-2);
+  display: block;
+}
+.listing-card__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.listing-card__noimg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.listing-card__tag,
+.listing-card__status {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+.listing-card__status {
+  left: auto;
+  right: 12px;
+  background: #ffb020;
+  color: #000;
+}
+.listing-card__body {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px 18px;
+}
+.listing-card__price {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.listing-card__title {
+  font-weight: 600;
+  line-height: 1.35;
+}
+.listing-card__meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.listing-card__updated {
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin-top: 4px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 24px;
+}
+.filters__field label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+.filters .btn {
+  min-height: 52px;
+}
+.empty-state {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+}
+
+.listing-page {
+  padding: 24px 0 48px;
+}
+.gallery {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin: 12px -20px 8px;
+  padding: 0 20px;
+  scrollbar-width: none;
+}
+.gallery img {
+  flex: 0 0 88%;
+  width: 88%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+  scroll-snap-align: center;
+  background: var(--surface-2);
+}
+.gallery:only-child img,
+.gallery img:only-child {
+  flex-basis: 100%;
+  width: 100%;
+}
+.listing-layout {
+  display: grid;
+  gap: 28px;
+  margin-top: 20px;
+}
+.listing-price {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0 0 4px;
+}
+.facts-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+  margin: 24px 0;
+}
+.facts-list dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.facts-list dd {
+  margin: 0;
+}
+.listing-desc {
+  white-space: pre-wrap;
+  color: #d7d7db;
+  max-width: 40em;
+}
+.listing-side {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+@media (min-width: 700px) {
+  .listing-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .filters {
+    grid-template-columns: repeat(3, 1fr) auto auto;
+  }
+  .gallery {
+    margin: 12px 0 8px;
+    padding: 0;
+  }
+  .gallery img {
+    flex-basis: 70%;
+    width: 70%;
+  }
+}
+@media (min-width: 1000px) {
+  .listing-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .listing-layout {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 56px;
+  }
+  .listing-side {
+    position: sticky;
+    top: 88px;
+  }
+}
+
 /* Respect visitors who turn off animations on their phone */
 @media (prefers-reduced-motion: reduce) {
   *,

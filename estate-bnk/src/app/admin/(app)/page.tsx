@@ -6,6 +6,19 @@ import { STATUSES, STATUS_LABEL, endOfKarachiDay, formatDateTime, timeAgo, type 
 
 export const metadata = { title: "Leads" };
 
+async function countStaleListings(db: Awaited<ReturnType<typeof supabaseServer>>, brokerId: string | null): Promise<number> {
+  if (!brokerId) return 0;
+  const { data: s } = await db.from("settings").select("value").eq("key", "listing_stale_days").maybeSingle();
+  const cutoff = new Date(Date.now() - Number(s?.value ?? 30) * 86400000).toISOString();
+  const { count } = await db
+    .from("listings")
+    .select("id", { count: "exact", head: true })
+    .eq("broker_id", brokerId)
+    .neq("status", "sold")
+    .lt("updated_at", cutoff);
+  return count ?? 0;
+}
+
 const VIEWS: { key: string; label: string; statuses: LeadStatus[] }[] = [
   { key: "open", label: "Open", statuses: ["new", "contacted", "viewing", "negotiation"] },
   { key: "new", label: "New", statuses: ["new"] },
@@ -34,7 +47,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   else if (me.isAdmin && sp.broker) query = query.eq("assigned_broker_id", sp.broker);
 
 
-  const [{ data: leads }, { data: followUps }, { data: brokers }, { data: timer }] = await Promise.all([
+  const [{ data: leads }, { data: followUps }, { data: brokers }, { data: timer }, staleCount] = await Promise.all([
     query,
     db
       .from("lead_notes")
@@ -46,6 +59,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       .limit(20),
     me.isAdmin ? db.from("brokers").select("id, full_name").order("full_name") : Promise.resolve({ data: null }),
     db.from("settings").select("value").eq("key", "response_timer_minutes").maybeSingle(),
+    countStaleListings(db, me.brokerId),
   ]);
 
   const timerMin = Number(timer?.value ?? 30);
@@ -62,6 +76,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1 className="a-h1">{me.isAdmin ? "All leads" : "My leads"}</h1>
+
+      {staleCount > 0 && (
+        <Link href="/admin/listings?show=mine" className="a-card a-warnbox">
+          <strong>{staleCount} of your listings need{staleCount === 1 ? "s" : ""} updating.</strong> Tap to check prices and status.
+        </Link>
+      )}
 
       {followUps && followUps.length > 0 && (
         <section className="a-card a-followups" aria-labelledby="fu-title">

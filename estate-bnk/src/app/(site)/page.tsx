@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BucketCards } from "@/components/BucketCards";
+import { ListingCard } from "@/components/ListingCard";
+import { getPublicListings } from "@/lib/listings-public";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { Detail } from "@/components/Placeholder";
 import { Icon } from "@/components/Icon";
@@ -26,7 +28,11 @@ function jsonLd() {
   return data;
 }
 
-export default function Home() {
+// Re-check for new listings at most once a minute (and immediately when a broker saves one).
+export const revalidate = 60;
+
+export default async function Home() {
+  const latest = await getPublicListings({}, 3);
   const wa = whatsappLink("Hi Estate BNK, I'd like some help with a property.");
   return (
     <>
@@ -54,6 +60,23 @@ export default function Home() {
           <BucketCards />
         </div>
       </section>
+
+      {latest.length > 0 && (
+        <section className="section" aria-labelledby="latest-title">
+          <div className="container">
+            <p className="eyebrow">Listings</p>
+            <div className="section-head">
+              <h2 id="latest-title" className="section-title">Latest properties</h2>
+              <Link href="/listings" className="text-link">See all →</Link>
+            </div>
+            <ul className="listing-grid" role="list">
+              {latest.map((l) => (
+                <li key={l.id}><ListingCard l={l} /></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="section" aria-labelledby="why-title">
         <div className="container">
