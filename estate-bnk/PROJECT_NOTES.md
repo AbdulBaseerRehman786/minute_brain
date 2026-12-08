@@ -2,13 +2,17 @@
 
 This is the running record of decisions, setup steps and what's left to do, so we can pick up where we left off.
 
-_Last updated: 9 December 2026 (Phase 1, Step 4: dashboard built and tested)_
+_Last updated: 9 December 2026 (Phase 1, Step 5: listings done; preview live at https://estate-bnk.vercel.app)_
 
 ---
 
 ## Where things stand
 
-**Phase 1, Steps 1, 2 and 4 are done, and Step 3 is mostly done.** The team dashboard (`/admin`) is built and tested. Every enquiry is saved, routed to the right broker, and the visitor is told who will contact them. Broker alerts are built but **won't actually send until a WhatsApp and/or email service is set up** (see "Alerts" below). Until then, each alert that would have gone out is recorded in the lead's history.
+**Phase 1, Steps 1, 2, 4 and 5 are done, and Step 3 is mostly done.**
+
+**🔗 Preview (for checking, not launched):** https://estate-bnk.vercel.app · Dashboard: https://estate-bnk.vercel.app/admin
+- Hidden from Google (`NEXT_PUBLIC_NOINDEX=1`) until launch.
+- Baseer has an **admin** login (his mobile number), linked to his broker profile. The temporary password was given in chat; **change it** under Settings → Change my password. Every enquiry is saved, routed to the right broker, and the visitor is told who will contact them. Broker alerts are built but **won't actually send until a WhatsApp and/or email service is set up** (see "Alerts" below). Until then, each alert that would have gone out is recorded in the lead's history.
 
 > ⚠️ **The GitHub repository `minute_brain` is PUBLIC.** Anyone can read the code. No passwords, keys or broker details are in it; those live only in the private database and secure settings. Recommended: make it private (GitHub → the repo → **Settings** → scroll to **Danger Zone** → **Change visibility** → **Private**).
 
@@ -18,9 +22,9 @@ _Last updated: 9 December 2026 (Phase 1, Step 4: dashboard built and tested)_
 | 2. Database (Supabase); leads saved for real, security rules for logins | ✅ Done |
 | 3. Lead routing to brokers, email + WhatsApp alerts, response timer | 🟡 Built and tested; alerts need WhatsApp/email accounts; timer gets scheduled at go-live |
 | 4. Basic CRM dashboard (Admin / Broker) | ✅ Done (first real logins get created at go-live) |
-| 5. Listings: public pages + phone-friendly editor for brokers | ⏳ Next |
-| 6. AI chatbot (English, Urdu, Roman Urdu) | ⏳ |
-| 7. Go live on a real domain, plus analytics | ⏳ |
+| 5. Listings: public pages + phone-friendly editor for brokers | ✅ Done |
+| 6. AI chatbot (English, Urdu, Roman Urdu) | ⏳ Next |
+| 7. Go live on a real domain, plus analytics | 🟡 Preview is live on Vercel; real domain, Pro plan and launch switches still to do |
 
 ---
 
@@ -64,6 +68,50 @@ What's in the database (Supabase → **Table Editor**):
 - In this cloud workspace, a Supabase **access token** is stored securely in the "Estate BNK website" environment settings (not in the code). It expires in 30 days, or Baseer can delete it any time under Supabase → Account preferences → Access Tokens. Keep it until Phase 1 is finished, because more tables are coming.
 - The website's own keys (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`) are in `.env.local`. That file is **never** saved to GitHub. When we go live, the same three values get pasted into Vercel's settings (Claude will give step-by-step instructions).
 
+## Hosting (preview)
+
+- **Vercel** project `estate-bnk`, on Baseer's account (Hobby plan, free). Address: https://estate-bnk.vercel.app
+- Settings stored in Vercel (Project → Settings → Environment Variables): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_NOINDEX`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (sensitive), `CRON_SECRET` (sensitive).
+- How it's updated: Claude uploads a new version with the Vercel command-line tool, using a Vercel token stored in this workspace's secure settings (expires in 30 days). `.vercelignore` makes sure the private `.env.local` file is never uploaded.
+- Supabase login "Site URL" is set to the preview address.
+- Tested on the live preview: all pages load (most in under 0.4 s); a real enquiry was routed and showed in the live dashboard; every dashboard page works. The test data was deleted afterwards.
+
+**Before real launch (Step 7):**
+- [ ] Upgrade Vercel to **Pro (~$20/month)**, required for business use, and Supabase to **Pro (~$25/month)** (Baseer's OK needed)
+- [ ] Buy/connect the domain (e.g. estatebnk.com) and set `NEXT_PUBLIC_SITE_URL` to it
+- [ ] Remove `NEXT_PUBLIC_NOINDEX` so Google can list the site, then submit the sitemap in Google Search Console
+- [ ] Schedule the response-timer check (`/api/cron/lead-timers`) every 5 minutes. Vercel Hobby only allows once a day, so this needs Pro or a Supabase schedule.
+- [ ] Connect GitHub to Vercel so every saved change deploys automatically
+- [ ] Replace every orange PLACEHOLDER box with real details
+- [ ] Recommended: turn on two-factor login for the Vercel account (https://vercel.com/account/settings/authentication) and the Supabase account
+
+## Listings (Step 5)
+
+**Public website**
+- `/listings`: all available and under-offer properties, newest first, with filters (buy/rent, property type, area). The homepage shows the 3 latest when there are any.
+- `/listings/<id>`: swipeable photos; price in crore/lakh with **"Last updated [date]"**; size, phase/block, bedrooms; description.
+- A short **"Interested?" form** (name + WhatsApp) **goes straight to the broker who owns the listing**, and the visitor is told their name. Plus an "Ask on WhatsApp" button.
+- Good share previews (title, price, first photo) and listing schema for Google; listings are in the sitemap.
+- Sold/rented listings disappear from the list; their page says "no longer available" and offers to find similar.
+
+**Dashboard (Listings tab), built for phones**
+- *Add listing*: sale/rent, type, area, phase/block, size (sq yd / kanal / sq ft), bedrooms/bathrooms (houses/apartments), price with a live **"= PKR 4.5 crore"** helper (or *Price on request*), title, details, photos, status (Available / Under offer / Sold-rented), *Show on the website*.
+- **Photos are shrunk on the phone before uploading**: a 3000-pixel camera photo became a 26 KB website photo plus a 7 KB thumbnail, so they're fast on slow connections. Brokers can choose the cover photo and remove photos.
+- Brokers edit **only their own** listings (enforced by the database). They can view everyone's, to help clients. Admins edit all and choose the owner.
+- **Stale flag:** listings not updated for 30 days (adjustable in Settings) show "Needs updating", with a banner on the broker's Leads page and a one-tap **"Still accurate"** button.
+- Deleting asks for confirmation and removes the photos too. Setting the status to Sold/rented is preferred, to keep the record.
+
+**Tested** with two temporary brokers on a phone-sized screen:
+- Adding a listing with photos, choosing a cover photo
+- The public list, filters, homepage section and listing page
+- A visitor enquiry reaching the listing's broker
+- The second broker getting view-only access
+- The 30-day flag and "Still accurate"
+
+All test data and photos were deleted afterwards.
+
+**Not yet:** WhatsApp alerts for stale listings (shown in the dashboard for now); area price guides (Phase 2).
+
 ## Team dashboard (Step 4)
 
 Address: **`/admin`** on the website (e.g. `https://www.estatebnk.com/admin` once live). Hidden from Google.
@@ -102,7 +150,7 @@ Address: **`/admin`** on the website (e.g. `https://www.estatebnk.com/admin` onc
 
 All test accounts and data were deleted afterwards.
 
-**First real logins:** created at go-live (Step 7), since the dashboard isn't online yet. Baseer gets an admin login linked to his broker profile, then creates the others from the Team page.
+**Logins:** Baseer's admin login exists (created when the preview went live). He creates everyone else's from the Team page.
 
 **Not yet:** WhatsApp/email reminders for note follow-ups. For now they show in the dashboard's "Follow-ups due" box.
 
@@ -239,6 +287,12 @@ estate-bnk/
   src/lib/auth.ts           Who is logged in; mobile-number logins
   src/lib/supabase-server.ts Database connection as the logged-in person (security rules apply)
   src/proxy.ts              Sends logged-out visitors of /admin to the login page
+  src/config/listings.ts    Listing options, crore/lakh price formatting
+  src/lib/listings-public.ts Listings as a visitor sees them
+  src/app/(site)/listings/  Public listings pages
+  src/app/admin/(app)/listings/ Dashboard listing editor, photo upload (resized in the browser)
+  src/app/admin/listing-actions.ts Everything that changes listings
+  .vercelignore             Keeps private files out of uploads to Vercel
   supabase/migrations/      Database structure and security rules, in order
   src/components/           Logo, header, footer, cards, step-by-step form, WhatsApp button
   src/app/globals.css       All styling (colours at the top)
