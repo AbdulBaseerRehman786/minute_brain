@@ -38,6 +38,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const lead = await saveLead(parsed.data);
-  return NextResponse.json({ ok: true, id: lead.id });
+  try {
+    const lead = await saveLead(parsed.data);
+    return NextResponse.json({ ok: true, id: lead.id });
+  } catch (err) {
+    console.error(err);
+    return NextResponse.json(
+      { ok: false, error: "Sorry, we couldn't save your details. Please message us on WhatsApp." },
+      { status: 500 }
+    );
+  }
 }

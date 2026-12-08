@@ -2,19 +2,19 @@
 
 This is the running record of decisions, setup steps and what's left to do, so we can pick up where we left off.
 
-_Last updated: 8 December 2026 (end of Phase 1, Step 1)_
+_Last updated: 8 December 2026 (end of Phase 1, Step 2)_
 
 ---
 
 ## Where things stand
 
-**Phase 1, Step 1 is done:** homepage, the four bucket pages, and step-by-step lead forms.
+**Phase 1, Steps 1 and 2 are done:** the website pages and forms, plus the database. Every enquiry is now saved permanently in Supabase.
 
 | Phase 1 step | Status |
 |---|---|
 | 1. Homepage and design, bucket pages, step-by-step forms, WhatsApp button | ✅ Done |
-| 2. Database and logins (Supabase); leads saved for real | ⏳ Next |
-| 3. Lead routing to brokers, email + WhatsApp alerts, response timer | ⏳ |
+| 2. Database (Supabase); leads saved for real, security rules for logins | ✅ Done |
+| 3. Lead routing to brokers, email + WhatsApp alerts, response timer | ⏳ Next |
 | 4. Basic CRM dashboard (Admin / Broker) | ⏳ |
 | 5. Listings: public pages + phone-friendly editor for brokers | ⏳ |
 | 6. AI chatbot (English, Urdu, Roman Urdu) | ⏳ |
@@ -29,17 +29,38 @@ These were decided by Claude because Baseer said "Start" without answering the o
 1. **Code location:** the website lives in the `estate-bnk/` folder of the `minute_brain` repository, on branch `claude/estate-bnk-website-prompt-o0uf4h`. It's completely separate from the Python files in that repo. *It can be moved to its own repository later at no cost; recommended before going live.*
 2. **Tech stack:** Next.js 16 (React) with TypeScript. Pages are pre-built, so they load fast on slow phone connections. Plain CSS (one small stylesheet, no heavy framework). Montserrat font, served from the site itself (no Google Fonts request).
 3. **Hosting (planned):** Vercel (Pro, about $20/month, since the free plan doesn't allow business use). **Not signed up yet; needs Baseer's OK.**
-4. **Database and logins (planned):** Supabase. Free while building; about $25/month once live. **Not signed up yet.**
+4. **Database and logins:** Supabase, on the **Free plan** ($0). Project "Estate Bnk" (ID `cftdniqqwddycouoazpt`), in the Seoul region. Seoul was picked at sign-up instead of Mumbai; it's fine because visitors' pages don't come from the database. Recommend the **Pro plan (~$25/month)** once live, so the project never goes to sleep. *Not upgraded; needs Baseer's OK.*
 5. **Buckets come from a config file** (`src/config/buckets.ts`). Adding one more object there automatically creates the homepage card, its page and its form. It moves into the database when the admin dashboard is built.
 6. **Logo:** the `/brand` SVG files mentioned in the brief weren't in the project, so the symbol was **redrawn as an SVG from the PNG** (`public/brand/estate-bnk-mark.svg`). It should be swapped for the original files when available.
 7. **Logo animation:** the two halves slide together in 0.85 seconds on the homepage. It's switched off for visitors who've asked their phone to reduce motion.
 8. **Placeholders:** any business detail we haven't been given shows on the site in an **orange dashed box** reading `[PLACEHOLDER: …]`, so nothing invented ever goes live by accident.
 9. **Budget options in forms** (e.g. "1–3 crore", "Rent: under 1 lakh / month") are only answer choices for visitors, not prices we're claiming. They're editable in `src/config/buckets.ts`, so please check they suit your market.
-10. **Leads for now:** while there's no database, form submissions are saved to a local file when testing on a computer (`.data/leads.json`), and written to the server log on a live preview. Step 2 replaces this with the real database.
+10. **Leads are saved in the database** (table `leads`). The key facts (buy/sell/rent, property type, area, budget, timeline) are pulled out of the answers for routing and stats, and every answer is also kept as given. Where each lead came from (page, referrer, campaign) is recorded too. If the database settings are ever missing, a computer test falls back to a local file (`.data/leads.json`).
 11. **Spam protection:** a hidden "spam trap" field, plus a limit of 5 submissions per visitor every 10 minutes.
 12. **Copywriting:** all page text is a draft written from the brief, with no invented statistics. Please review the wording on each bucket page.
+13. **Database security:** every table has Row Level Security switched on. Visitors who aren't logged in can't read or write anything directly; only the website's server can add leads. Brokers will see only leads assigned to them, and admins see everything. This was tested with pretend brokers in a test that was undone afterwards. Supabase's security check is clean apart from two intentional notes: logged-in users can call `is_admin()` and `my_broker_id()`, which the rules need and which only reveal the caller's own role.
+14. **Database changes are kept as files** in `supabase/migrations/` (run in number order), so the database can be rebuilt exactly.
 
 ---
+
+## Database setup (done, recorded here for reference)
+
+What's in the database (Supabase → **Table Editor**):
+
+| Table | What it holds |
+|---|---|
+| `leads` | Every enquiry: who, what they want, where it came from, status, assigned broker |
+| `lead_events` | History of each lead (created, assigned, status changes, reminders) |
+| `lead_notes` | Notes and follow-up reminders on a lead |
+| `brokers` | The 12 brokers, their specialty tags and areas (filled in during Step 3) |
+| `profiles` | One per login, with the role **admin** or **broker** |
+| `settings` | Adjustable numbers: response timer (30 min), escalate after (60 min), listing stale after (30 days) |
+
+**How to see enquiries now:** log in at https://supabase.com/dashboard, open the **Estate Bnk** project, click **Table Editor** in the left menu, then **leads**. (The CRM dashboard in Step 4 will make this much nicer.) There's one test enquiry named "TEST LEAD (delete me)". To delete it, tick its row and click **Delete**.
+
+**Where the keys live:**
+- In this cloud workspace, a Supabase **access token** is stored securely in the "Estate BNK website" environment settings (not in the code). It expires in 30 days, or Baseer can delete it any time under Supabase → Account preferences → Access Tokens. Keep it until Phase 1 is finished, because more tables are coming.
+- The website's own keys (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`) are in `.env.local`. That file is **never** saved to GitHub. When we go live, the same three values get pasted into Vercel's settings (Claude will give step-by-step instructions).
 
 ## What Baseer needs to supply
 
@@ -84,7 +105,7 @@ You only need to do steps 1–3 once.
    ```
 5. Open **http://localhost:3000** in your browser.
    - To see it as a phone would, press `F12` (or right-click → Inspect), then click the small phone/tablet icon.
-   - Fill in a form all the way through. Your test lead appears in `estate-bnk/.data/leads.json`.
+   - Fill in a form all the way through. Your test lead appears in `estate-bnk/.data/leads.json`, or in Supabase if you've created `.env.local` with the database keys (see `.env.example`).
 6. Press `Ctrl + C` in the Terminal window to stop it.
 
 ### Option B: a live preview link you can open on your phone (recommended)
@@ -107,7 +128,9 @@ estate-bnk/
   src/app/page.tsx          Homepage
   src/app/[bucket]/page.tsx Bucket pages (one per bucket, built automatically)
   src/app/api/leads/        Receives form submissions
-  src/lib/leads.ts          Checks and saves leads (local file for now → database in Step 2)
+  src/lib/leads.ts          Checks and saves leads to the database
+  src/lib/supabase-admin.ts Server-only database connection (uses the secret key)
+  supabase/migrations/      Database structure and security rules, in order
   src/components/           Logo, header, footer, cards, step-by-step form, WhatsApp button
   src/app/globals.css       All styling (colours at the top)
   src/app/sitemap.ts, robots.ts, opengraph-image.tsx   SEO and WhatsApp/Facebook share preview

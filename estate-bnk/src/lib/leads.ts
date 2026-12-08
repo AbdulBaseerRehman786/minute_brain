@@ -3,6 +3,7 @@ import path from "path";
 import { randomUUID } from "crypto";
 import { z } from "zod";
 import { buckets } from "@/config/buckets";
+import { supabaseAdmin } from "./supabase-admin";
 
 /** What a lead looks like when it arrives from any form (and later, the chatbot). */
 export const leadInput = z.object({
@@ -34,40 +35,74 @@ export const leadInput = z.object({
 
 export type LeadInput = z.infer<typeof leadInput>;
 
-export type Lead = Omit<LeadInput, "contact"> & {
-  id: string;
-  createdAt: string;
-  status: "new";
-  contact: Omit<LeadInput["contact"], "website">;
-};
+/** Pulls the key facts out of each bucket's answers, so leads can be routed and reported on. */
+function normalise(input: LeadInput) {
+  const a = input.answers;
+  const one = (v: unknown) => (typeof v === "string" && v ? v : undefined);
+  const list = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === "string" && v ? [v] : []);
+
+  const intentByBucket: Record<string, string | undefined> = {
+    invest: "invest",
+    overseas: "manage",
+    "find-a-home": one(a.intent)?.toLowerCase(),
+    "sell-or-rent-out": one(a.intent)?.toLowerCase(),
+  };
+
+  return {
+    intent: intentByBucket[input.bucket] ?? one(a.intent)?.toLowerCase() ?? null,
+    property_types: list(a.propertyTypes ?? a.propertyType),
+    areas: list(a.areas ?? a.area),
+    budget: one(a.budget) ?? null,
+    timeline: one(a.timeline) ?? null,
+  };
+}
 
 /**
  * Saves a lead.
  *
- * Step 1: leads are written to a local file (.data/leads.json) so the forms can be
- * tested on a computer. In the next step this is replaced by the real database
- * (Supabase), followed by routing to the right broker and notifications.
+ * With the database connected (Supabase settings in .env.local / the hosting
+ * settings), the lead is saved there. Without it, a local file is used when
+ * testing on a computer, so nothing is lost while setting up.
  */
-export async function saveLead(input: LeadInput): Promise<Lead> {
+export async function saveLead(input: LeadInput): Promise<{ id: string }> {
   const { website: _spamTrap, ...contact } = input.contact;
-  const lead: Lead = {
-    ...input,
-    contact,
-    id: randomUUID(),
-    createdAt: new Date().toISOString(),
-    status: "new",
-  };
+  const db = supabaseAdmin();
+
+  if (db) {
+    const { data, error } = await db
+      .from("leads")
+      .insert({
+        bucket: input.bucket,
+        name: contact.name,
+        phone: contact.phone,
+        email: contact.email || null,
+        country: contact.country || null,
+        ...normalise(input),
+        answers: input.answers,
+        source_channel: input.source.channel,
+        source_page: input.source.page ?? null,
+        referrer: input.source.referrer ?? null,
+        utm_source: input.source.sourceParam ?? null,
+        utm_medium: input.source.medium ?? null,
+        utm_campaign: input.source.campaign ?? null,
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(`Could not save lead: ${error.message}`);
+    return { id: data.id as string };
+  }
+
+  const lead = { ...input, contact, id: randomUUID(), createdAt: new Date().toISOString() };
 
   if (process.env.NODE_ENV === "production") {
-    // No database connected yet. Logged so nothing is silently lost on a preview deployment.
-    console.log("[lead]", JSON.stringify(lead));
-    return lead;
+    console.log("[lead: no database configured]", JSON.stringify(lead));
+    return { id: lead.id };
   }
 
   const dir = path.join(process.cwd(), ".data");
   const file = path.join(dir, "leads.json");
   await fs.mkdir(dir, { recursive: true });
-  let all: Lead[] = [];
+  let all: unknown[] = [];
   try {
     all = JSON.parse(await fs.readFile(file, "utf8"));
   } catch {
@@ -75,5 +110,5 @@ export async function saveLead(input: LeadInput): Promise<Lead> {
   }
   all.push(lead);
   await fs.writeFile(file, JSON.stringify(all, null, 2));
-  return lead;
+  return { id: lead.id };
 }
