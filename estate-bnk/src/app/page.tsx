@@ -1,0 +1,142 @@
+import Link from "next/link";
+import { BucketCards } from "@/components/BucketCards";
+import { LogoMark, Wordmark } from "@/components/Logo";
+import { Detail } from "@/components/Placeholder";
+import { Icon } from "@/components/Icon";
+import { site, isPlaceholder, whatsappLink } from "@/config/site";
+
+function jsonLd() {
+  const data: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    name: site.name,
+    slogan: site.bnk,
+    url: site.url,
+    logo: `${site.url}/brand/estate-bnk-mark.svg`,
+    areaServed: [...site.focusAreas, ...site.otherAreas.slice(0, -1)].map((a) => ({
+      "@type": "Place",
+      name: `${a}, Karachi`,
+    })),
+  };
+  // Only include contact details once they're real.
+  if (!isPlaceholder(site.phone)) data.telephone = site.phone;
+  if (!isPlaceholder(site.email)) data.email = site.email;
+  if (!isPlaceholder(site.address))
+    data.address = { "@type": "PostalAddress", streetAddress: site.address, addressLocality: "Karachi", addressCountry: "PK" };
+  return data;
+}
+
+export default function Home() {
+  const wa = whatsappLink("Hi Estate BNK, I'd like some help with a property.");
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()) }} />
+
+      <section className="hero">
+        <div className="container hero__inner">
+          <div className="hero__mark">
+            <LogoMark size={132} animate />
+          </div>
+          <Wordmark className="hero__wordmark" />
+          <p className="eyebrow hero__bnk">{site.bnk}</p>
+          <h1 className="hero__title">
+            Karachi real estate, with {site.yearsExperience}&nbsp;years of experience behind every deal.
+          </h1>
+          <p className="lead muted">Specialists in DHA Phase&nbsp;8, DHA and Clifton.</p>
+        </div>
+      </section>
+
+      <section id="buckets" className="section section--tight" aria-labelledby="buckets-title">
+        <div className="container">
+          <h2 id="buckets-title" className="section-title">
+            What brings you here?
+          </h2>
+          <BucketCards />
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="why-title">
+        <div className="container">
+          <p className="eyebrow">Why Estate BNK</p>
+          <h2 id="why-title" className="section-title">
+            Experience you can check, not just claims.
+          </h2>
+          <div className="facts">
+            <div className="fact">
+              <span className="fact__num">{site.yearsExperience}</span>
+              <span className="fact__label">years in Karachi real estate</span>
+            </div>
+            <div className="fact">
+              <span className="fact__num">{site.brokerCount}</span>
+              <span className="fact__label">brokers, each with a specialty</span>
+            </div>
+            <div className="fact">
+              <span className="fact__num fact__num--text">DHA Phase 8</span>
+              <span className="fact__label">our specialist area, alongside DHA and Clifton</span>
+            </div>
+          </div>
+          <p className="muted founder">
+            Estate BNK is led by <Detail value={site.founderName} />, who has worked in Karachi real estate for{" "}
+            {site.yearsExperience} years.
+          </p>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="areas-title">
+        <div className="container">
+          <p className="eyebrow">Where we work</p>
+          <h2 id="areas-title" className="section-title">
+            Areas we cover
+          </h2>
+          <ul className="chips" role="list">
+            {site.focusAreas.map((a) => (
+              <li key={a} className="chip chip--focus">{a}</li>
+            ))}
+            {site.otherAreas.map((a) => (
+              <li key={a} className="chip">{a}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="proof-title">
+        <div className="container">
+          <p className="eyebrow">Clients</p>
+          <h2 id="proof-title" className="section-title">
+            What our clients say
+          </h2>
+          <div className="testimonials">
+            {[1, 2].map((n) => (
+              <figure key={n} className="testimonial">
+                <blockquote>
+                  <span className="placeholder">[PLACEHOLDER: real client testimonial #{n}, with permission]</span>
+                </blockquote>
+                <figcaption className="muted small">
+                  <span className="placeholder">[PLACEHOLDER: client name or initials, area]</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section cta-band" aria-labelledby="cta-title">
+        <div className="container cta-band__inner">
+          <h2 id="cta-title" className="section-title">
+            Thinking of selling? Start with a free valuation request.
+          </h2>
+          <div className="cta-row">
+            <Link href="/sell-or-rent-out" className="btn btn--primary">
+              Request a free valuation <Icon name="arrow" size={18} />
+            </Link>
+            {wa && (
+              <a href={wa} className="btn btn--ghost" target="_blank" rel="noopener noreferrer">
+                <Icon name="whatsapp" size={18} /> WhatsApp us
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

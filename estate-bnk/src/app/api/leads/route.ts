@@ -1,0 +1,43 @@
+import { NextResponse } from "next/server";
+import { leadInput, saveLead } from "@/lib/leads";
+
+// Simple protection against someone flooding the form: max 5 leads per 10 minutes per visitor.
+// (Per server instance; a shared limit comes with the database.)
+const hits = new Map<string, number[]>();
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_HITS = 5;
+
+function tooMany(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > MAX_HITS;
+}
+
+export async function POST(req: Request) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (tooMany(ip)) {
+    return NextResponse.json({ ok: false, error: "Too many requests. Please try again later." }, { status: 429 });
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: "Invalid request" }, { status: 400 });
+  }
+
+  const parsed = leadInput.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ ok: false, error: "Please check your details and try again." }, { status: 400 });
+  }
+
+  // Spam trap filled in: pretend success, store nothing.
+  if (parsed.data.contact.website) {
+    return NextResponse.json({ ok: true });
+  }
+
+  const lead = await saveLead(parsed.data);
+  return NextResponse.json({ ok: true, id: lead.id });
+}
