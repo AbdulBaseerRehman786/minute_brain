@@ -2,13 +2,13 @@
 
 This is the running record of decisions, setup steps and what's left to do, so we can pick up where we left off.
 
-_Last updated: 8 December 2026 (Phase 1, Step 3: routing built, alerts waiting on WhatsApp/email setup)_
+_Last updated: 9 December 2026 (Phase 1, Step 4: dashboard built and tested)_
 
 ---
 
 ## Where things stand
 
-**Phase 1, Steps 1 and 2 are done, and Step 3 is mostly done.** Every enquiry is saved, routed to the right broker, and the visitor is told who will contact them. Broker alerts are built but **won't actually send until a WhatsApp and/or email service is set up** (see "Alerts" below). Until then, each alert that would have gone out is recorded in the lead's history.
+**Phase 1, Steps 1, 2 and 4 are done, and Step 3 is mostly done.** The team dashboard (`/admin`) is built and tested. Every enquiry is saved, routed to the right broker, and the visitor is told who will contact them. Broker alerts are built but **won't actually send until a WhatsApp and/or email service is set up** (see "Alerts" below). Until then, each alert that would have gone out is recorded in the lead's history.
 
 > ⚠️ **The GitHub repository `minute_brain` is PUBLIC.** Anyone can read the code. No passwords, keys or broker details are in it; those live only in the private database and secure settings. Recommended: make it private (GitHub → the repo → **Settings** → scroll to **Danger Zone** → **Change visibility** → **Private**).
 
@@ -17,8 +17,8 @@ _Last updated: 8 December 2026 (Phase 1, Step 3: routing built, alerts waiting o
 | 1. Homepage and design, bucket pages, step-by-step forms, WhatsApp button | ✅ Done |
 | 2. Database (Supabase); leads saved for real, security rules for logins | ✅ Done |
 | 3. Lead routing to brokers, email + WhatsApp alerts, response timer | 🟡 Built and tested; alerts need WhatsApp/email accounts; timer gets scheduled at go-live |
-| 4. Basic CRM dashboard (Admin / Broker) | ⏳ Next |
-| 5. Listings: public pages + phone-friendly editor for brokers | ⏳ |
+| 4. Basic CRM dashboard (Admin / Broker) | ✅ Done (first real logins get created at go-live) |
+| 5. Listings: public pages + phone-friendly editor for brokers | ⏳ Next |
 | 6. AI chatbot (English, Urdu, Roman Urdu) | ⏳ |
 | 7. Go live on a real domain, plus analytics | ⏳ |
 
@@ -63,6 +63,48 @@ What's in the database (Supabase → **Table Editor**):
 **Where the keys live:**
 - In this cloud workspace, a Supabase **access token** is stored securely in the "Estate BNK website" environment settings (not in the code). It expires in 30 days, or Baseer can delete it any time under Supabase → Account preferences → Access Tokens. Keep it until Phase 1 is finished, because more tables are coming.
 - The website's own keys (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`) are in `.env.local`. That file is **never** saved to GitHub. When we go live, the same three values get pasted into Vercel's settings (Claude will give step-by-step instructions).
+
+## Team dashboard (Step 4)
+
+Address: **`/admin`** on the website (e.g. `https://www.estatebnk.com/admin` once live). Hidden from Google.
+
+**Logging in**
+- Team members log in with their **mobile number** (e.g. 0300 1234567) or an email, plus a password.
+- **Nobody can sign themselves up.** Only an admin can create a login (Team → a broker → *Create login*). The dashboard then shows a temporary password **once**, with a *Send on WhatsApp* button to pass it on.
+- Forgot password? An admin clicks *Reset password* on the Team page. Anyone can change their own password (brokers: *Account*; admins: *Settings*).
+- Behind the scenes, a mobile-number login is stored as `923001234567@team.estatebnk.invalid`. It can never receive email; it's only a login name.
+
+**What brokers see:** only **their own leads** (enforced by the database itself, not just the screens).
+- **Leads:** Open / New / Won / Lost / All, with a "No contact yet" badge when the response timer has passed
+- **Follow-ups due** box at the top (today's and overdue reminders from notes)
+- **Lead page:** one-tap **WhatsApp** (with a ready-made greeting) and **Call** buttons, the **stage** buttons (New → Contacted → Viewing → Negotiation → Closed won/lost), all the client's answers and where the lead came from, **notes** with an optional follow-up reminder, and the full **history**
+- Moving a lead out of "New" counts as **contacted** and stops the reminder timer
+
+**What admins see, in addition:**
+- **All leads**, filter by broker or the **admin queue**
+- **Reassign** a lead to a broker, or back to automatic rotation. The new broker is alerted and their timer restarts.
+- **Stats:** leads, deals won, win rate, typical first response; a broker table (leads, % contacted, typical response, won, win rate); leads by service, area and source (campaign); and the pipeline. Periods: 30 days, 90 days, 12 months, all time.
+- **Team:** edit each broker's specialties, areas, backup and active flags (this is how routing rules are changed, with no code); add brokers; create, reset or remove logins; make someone an admin
+- **Settings:** response timer minutes, alert-admins-after minutes, who receives admin alerts, listing "stale" days
+
+**Security**
+- Brokers can't change who a lead belongs to or the client's details, even by bypassing the screens. The database refuses it (tested).
+- A broker opening another broker's lead gets "not found" (tested).
+
+**Tested end to end** on a phone-sized screen with a temporary admin and a temporary broker:
+- Logging in, including a wrong password
+- Creating a broker and their login
+- Leads arriving and being routed
+- A broker working their lead (stage, note, follow-up)
+- The broker being blocked from others' leads and from Stats
+- An admin reassigning, and the stats and settings pages
+- Logging out
+
+All test accounts and data were deleted afterwards.
+
+**First real logins:** created at go-live (Step 7), since the dashboard isn't online yet. Baseer gets an admin login linked to his broker profile, then creates the others from the Team page.
+
+**Not yet:** WhatsApp/email reminders for note follow-ups. For now they show in the dashboard's "Follow-ups due" box.
 
 ## Lead routing (Step 3)
 
@@ -191,6 +233,12 @@ estate-bnk/
   src/lib/notify.ts         WhatsApp (Meta) + email (Resend) alerts, logged to lead history
   src/lib/lead-timers.ts    Response timer: reminders and admin escalation
   src/app/api/cron/lead-timers/  Scheduled endpoint for the timer
+  src/app/(site)/           Public website pages (own header/footer)
+  src/app/admin/            Team dashboard: login, leads, lead page, stats, team, settings, account
+  src/app/admin/actions.ts  Everything the dashboard can change (each checks who's allowed)
+  src/lib/auth.ts           Who is logged in; mobile-number logins
+  src/lib/supabase-server.ts Database connection as the logged-in person (security rules apply)
+  src/proxy.ts              Sends logged-out visitors of /admin to the login page
   supabase/migrations/      Database structure and security rules, in order
   src/components/           Logo, header, footer, cards, step-by-step form, WhatsApp button
   src/app/globals.css       All styling (colours at the top)

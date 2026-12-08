@@ -13,7 +13,8 @@ type LeadLike = {
 export function leadSummary(l: LeadLike): string {
   return [
     getBucket(l.bucket)?.title ?? l.bucket,
-    l.intent,
+    // "invest" / "manage" just repeat the service name, so leave them out.
+    l.intent === "invest" || l.intent === "manage" ? null : l.intent,
     l.property_types?.join(", "),
     l.areas?.join(", "),
     l.budget,
