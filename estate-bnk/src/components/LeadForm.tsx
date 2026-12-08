@@ -34,6 +34,7 @@ export function LeadForm({
   const [contact, setContact] = useState({ name: "", phone: "", email: "", country: "", website: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "failed">("idle");
+  const [brokerName, setBrokerName] = useState<string | undefined>();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
@@ -114,7 +115,13 @@ export function LeadForm({
           },
         }),
       });
-      setStatus(res.ok ? "done" : "failed");
+      if (res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { brokerName?: string };
+        setBrokerName(data.brokerName);
+        setStatus("done");
+      } else {
+        setStatus("failed");
+      }
     } catch {
       setStatus("failed");
     }
@@ -130,8 +137,15 @@ export function LeadForm({
           Thank you, {contact.name.trim().split(" ")[0]}.
         </h2>
         <p className="muted">
-          We&apos;ve received your enquiry about <strong className="text">{bucketTitle}</strong>. A broker who
-          specialises in what you&apos;re looking for will contact you on WhatsApp{" "}
+          We&apos;ve received your enquiry about <strong className="text">{bucketTitle}</strong>.{" "}
+          {brokerName ? (
+            <>
+              <strong className="text">{brokerName}</strong>, our broker who specialises in what you&apos;re looking for,
+              will contact you on WhatsApp{" "}
+            </>
+          ) : (
+            <>A broker who specialises in what you&apos;re looking for will contact you on WhatsApp </>
+          )}
           {responsePromiseIsPlaceholder ? <span className="placeholder">{responsePromise}</span> : `${responsePromise}.`}
         </p>
       </div>

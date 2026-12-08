@@ -2,20 +2,22 @@
 
 This is the running record of decisions, setup steps and what's left to do, so we can pick up where we left off.
 
-_Last updated: 8 December 2026 (end of Phase 1, Step 2)_
+_Last updated: 8 December 2026 (Phase 1, Step 3: routing built, alerts waiting on WhatsApp/email setup)_
 
 ---
 
 ## Where things stand
 
-**Phase 1, Steps 1 and 2 are done:** the website pages and forms, plus the database. Every enquiry is now saved permanently in Supabase.
+**Phase 1, Steps 1 and 2 are done, and Step 3 is mostly done.** Every enquiry is saved, routed to the right broker, and the visitor is told who will contact them. Broker alerts are built but **won't actually send until a WhatsApp and/or email service is set up** (see "Alerts" below). Until then, each alert that would have gone out is recorded in the lead's history.
+
+> ⚠️ **The GitHub repository `minute_brain` is PUBLIC.** Anyone can read the code. No passwords, keys or broker details are in it; those live only in the private database and secure settings. Recommended: make it private (GitHub → the repo → **Settings** → scroll to **Danger Zone** → **Change visibility** → **Private**).
 
 | Phase 1 step | Status |
 |---|---|
 | 1. Homepage and design, bucket pages, step-by-step forms, WhatsApp button | ✅ Done |
 | 2. Database (Supabase); leads saved for real, security rules for logins | ✅ Done |
-| 3. Lead routing to brokers, email + WhatsApp alerts, response timer | ⏳ Next |
-| 4. Basic CRM dashboard (Admin / Broker) | ⏳ |
+| 3. Lead routing to brokers, email + WhatsApp alerts, response timer | 🟡 Built and tested; alerts need WhatsApp/email accounts; timer gets scheduled at go-live |
+| 4. Basic CRM dashboard (Admin / Broker) | ⏳ Next |
 | 5. Listings: public pages + phone-friendly editor for brokers | ⏳ |
 | 6. AI chatbot (English, Urdu, Roman Urdu) | ⏳ |
 | 7. Go live on a real domain, plus analytics | ⏳ |
@@ -62,6 +64,58 @@ What's in the database (Supabase → **Table Editor**):
 - In this cloud workspace, a Supabase **access token** is stored securely in the "Estate BNK website" environment settings (not in the code). It expires in 30 days, or Baseer can delete it any time under Supabase → Account preferences → Access Tokens. Keep it until Phase 1 is finished, because more tables are coming.
 - The website's own keys (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`) are in `.env.local`. That file is **never** saved to GitHub. When we go live, the same three values get pasted into Vercel's settings (Claude will give step-by-step instructions).
 
+## Lead routing (Step 3)
+
+**Brokers:** 8 brokers are in the database (table `brokers`), with their WhatsApp numbers and specialty tags. Their details are **only** in the database, never in the code, because the repository is public.
+
+**How a lead's category is worked out** (`src/config/routing.ts`):
+
+| Visitor's answers | Category |
+|---|---|
+| Overseas Property Management (any) | overseas |
+| Looking to rent, or renting a property out | rentals |
+| Plot / plots / plot to build on | plots |
+| House, houses, apartment(s) (incl. bungalows) | residential |
+| Commercial | commercial |
+| Industrial / factory | industrial |
+| Find a Home + "Not sure yet" | residential |
+
+**How a broker is chosen** (database function `route_lead`, in `supabase/migrations/0004_routing.sql`):
+1. Brokers tagged for that category **and** that specific area (e.g. the Bahria Town specialist gets Bahria Town leads)
+2. Otherwise: brokers tagged for that category who work in any area
+3. Otherwise: **backup** brokers ("specialises in everything"). They also receive overseas and industrial leads, since nobody else specialises in those yet.
+4. Otherwise: nobody → **admin queue** (lead stays unassigned and admins are alerted)
+
+Within each group it **rotates fairly**: whoever got a lead longest ago goes next. Admins will change tags, areas, the backup flag and "active" from the dashboard (Step 4). For now they can be edited in Supabase → Table Editor → `brokers`.
+
+**Tested** with 11 test enquiries: plots rotated between the 3 plot brokers in turn, commercial, rentals, houses and Bahria Town each went to their specialist, overseas and factory went to the backup broker, and switching off the backup sent a lead to the admin queue. All test data was then deleted, and the rotation reset.
+
+**Visitor's thank-you message** now names the broker: "*[broker name]*, our broker who specialises in what you're looking for, will contact you on WhatsApp …"
+
+**Response timer** (`src/lib/lead-timers.ts`, settings in the `settings` table):
+- Lead still "new" after **30 min** → reminder to the broker (once)
+- Still "new" after **60 min** → alert to admins (once), who can reassign
+- Unassigned for over **30 min** → alert to admins (once)
+- The timer stops when the broker moves the lead out of "New" (e.g. to "Contacted")
+- Admin alerts currently go to Baseer's number (setting `admin_alert_whatsapp`). Add his father's number once supplied.
+- ⏳ **Scheduling:** the check runs at `/api/cron/lead-timers` (protected by `CRON_SECRET`). It gets scheduled to run every 5 minutes when the site goes live.
+- Not yet: pausing the timer outside office hours (needs the office hours).
+
+### Alerts: options and costs (Baseer to choose)
+
+| Option | What it is | Cost | Effort | Verdict |
+|---|---|---|---|---|
+| **A. Official WhatsApp Business Platform (Meta)** | Alerts sent automatically from an Estate BNK WhatsApp number | About **$0.015 (≈ PKR 4) per alert**; ~100 leads/month is roughly **$2–5/month** | Medium: needs a Meta Business account, **a phone number not already used on WhatsApp** (e.g. a new SIM), and 3 message templates approved by Meta (usually within a day) | ✅ **Recommended**: official and reliable |
+| B. Email alerts (Resend) | Alert emails to each broker | **Free** up to 3,000 emails/month | Easy, but needs the brokers' email addresses and our own domain (to send from it) | ✅ Add alongside A as a backup |
+| C. Unofficial free WhatsApp bots (e.g. CallMeBot) | Free alerts via a third party | Free | Each broker activates it themselves | ❌ Not recommended: no guarantee, can stop working any time |
+
+Pakistan rate per Meta's pricing as reported Sept–Oct 2026 (utility messages are billable from 1 Oct 2026). To be re-checked on Meta's official pricing page before signing up.
+
+**WhatsApp message templates to submit to Meta** (category: *Utility*, language: *English*):
+- `new_lead_alert`: "New Estate BNK lead for you: {{1}}. Client: {{2}}, WhatsApp {{3}}. Please contact them and mark the lead as contacted."
+- `lead_reminder`: "Reminder: your Estate BNK lead {{1}} ({{2}}) has not been marked as contacted yet. Please reply to the client now."
+- `admin_alert`: "Estate BNK admin alert: {{1}}. Lead: {{2}}, client WhatsApp {{3}}."
+
 ## What Baseer needs to supply
 
 Everything below currently appears as a placeholder. Edit `src/config/site.ts`, or just send them to Claude.
@@ -75,7 +129,10 @@ Everything below currently appears as a placeholder. Edit `src/config/site.ts`, 
 - [ ] **How fast you promise to reply to a lead** (finishes the sentence "A broker will contact you on WhatsApp …", e.g. "within 2 working hours")
 - [ ] **2+ real client testimonials**, with the client's permission (name or initials, and area)
 - [ ] **The original logo SVG files** (`estate-bnk-mark.svg`, `estate-bnk-logo-on-black.svg`)
-- [ ] **The 12 brokers:** name, email, WhatsApp number, and specialties (property types, and areas for some). Needed for Step 3.
+- [x] ~~Brokers~~: 8 supplied and added to the database
+- [ ] **Brokers' email addresses** (optional, for email alerts)
+- [ ] **Your father's WhatsApp number**, for admin alerts (and his email for his dashboard login)
+- [ ] **Choose the alert option** (A recommended, plus B), and for A, a spare phone number/SIM that isn't on WhatsApp
 - [ ] **Existing listings:** how many, and where they're kept now. Needed for Step 5.
 - [ ] **Domain name:** do you already own one? Needed for Step 7.
 - [ ] **Photos** of your father, the team and the office (optional, but very good for trust)
@@ -130,6 +187,10 @@ estate-bnk/
   src/app/api/leads/        Receives form submissions
   src/lib/leads.ts          Checks and saves leads to the database
   src/lib/supabase-admin.ts Server-only database connection (uses the secret key)
+  src/config/routing.ts     Visitor answers → routing category
+  src/lib/notify.ts         WhatsApp (Meta) + email (Resend) alerts, logged to lead history
+  src/lib/lead-timers.ts    Response timer: reminders and admin escalation
+  src/app/api/cron/lead-timers/  Scheduled endpoint for the timer
   supabase/migrations/      Database structure and security rules, in order
   src/components/           Logo, header, footer, cards, step-by-step form, WhatsApp button
   src/app/globals.css       All styling (colours at the top)

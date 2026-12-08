@@ -1,0 +1,24 @@
+import { getBucket } from "@/config/buckets";
+
+type LeadLike = {
+  bucket: string;
+  intent?: string | null;
+  property_types?: string[] | null;
+  areas?: string[] | null;
+  budget?: string | null;
+  timeline?: string | null;
+};
+
+/** One-line description of a lead, e.g. "Find a Home · buy · House · DHA Phase 8 · 3 – 7 crore". */
+export function leadSummary(l: LeadLike): string {
+  return [
+    getBucket(l.bucket)?.title ?? l.bucket,
+    l.intent,
+    l.property_types?.join(", "),
+    l.areas?.join(", "),
+    l.budget,
+    l.timeline,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}

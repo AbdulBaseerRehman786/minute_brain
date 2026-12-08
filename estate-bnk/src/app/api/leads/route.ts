@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-import { leadInput, saveLead } from "@/lib/leads";
+import { after, NextResponse } from "next/server";
+import { leadInput, notifyNewLead, saveLead } from "@/lib/leads";
 
 // Simple protection against someone flooding the form: max 5 leads per 10 minutes per visitor.
 // (Per server instance; a shared limit comes with the database.)
@@ -40,7 +40,9 @@ export async function POST(req: Request) {
 
   try {
     const lead = await saveLead(parsed.data);
-    return NextResponse.json({ ok: true, id: lead.id });
+    // Alert the broker right after replying, so the visitor isn't kept waiting.
+    after(() => notifyNewLead(lead.id).catch((e) => console.error("notify failed", e)));
+    return NextResponse.json({ ok: true, brokerName: lead.brokerName });
   } catch (err) {
     console.error(err);
     return NextResponse.json(

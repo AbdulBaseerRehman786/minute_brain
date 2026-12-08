@@ -3,7 +3,10 @@ import path from "path";
 import { randomUUID } from "crypto";
 import { z } from "zod";
 import { buckets } from "@/config/buckets";
+import { categoriesFor } from "@/config/routing";
 import { supabaseAdmin } from "./supabase-admin";
+import { adminRecipients, alert } from "./notify";
+import { leadSummary } from "./lead-summary";
 
 /** What a lead looks like when it arrives from any form (and later, the chatbot). */
 export const leadInput = z.object({
@@ -48,9 +51,12 @@ function normalise(input: LeadInput) {
     "sell-or-rent-out": one(a.intent)?.toLowerCase(),
   };
 
+  const intent = intentByBucket[input.bucket] ?? one(a.intent)?.toLowerCase() ?? null;
+  const property_types = list(a.propertyTypes ?? a.propertyType);
   return {
-    intent: intentByBucket[input.bucket] ?? one(a.intent)?.toLowerCase() ?? null,
-    property_types: list(a.propertyTypes ?? a.propertyType),
+    intent,
+    property_types,
+    categories: categoriesFor(input.bucket, intent, property_types),
     areas: list(a.areas ?? a.area),
     budget: one(a.budget) ?? null,
     timeline: one(a.timeline) ?? null,
@@ -64,7 +70,9 @@ function normalise(input: LeadInput) {
  * settings), the lead is saved there. Without it, a local file is used when
  * testing on a computer, so nothing is lost while setting up.
  */
-export async function saveLead(input: LeadInput): Promise<{ id: string }> {
+export type SavedLead = { id: string; brokerName?: string };
+
+export async function saveLead(input: LeadInput): Promise<SavedLead> {
   const { website: _spamTrap, ...contact } = input.contact;
   const db = supabaseAdmin();
 
@@ -89,7 +97,17 @@ export async function saveLead(input: LeadInput): Promise<{ id: string }> {
       .select("id")
       .single();
     if (error) throw new Error(`Could not save lead: ${error.message}`);
-    return { id: data.id as string };
+    const id = data.id as string;
+
+    // Route to a broker. If routing fails, the lead is still safely saved (admin queue).
+    const { data: brokerId, error: routeError } = await db.rpc("route_lead", { p_lead_id: id });
+    if (routeError) {
+      console.error("route_lead failed", routeError.message);
+      return { id };
+    }
+    if (!brokerId) return { id };
+    const { data: broker } = await db.from("brokers").select("full_name").eq("id", brokerId).single();
+    return { id, brokerName: broker?.full_name };
   }
 
   const lead = { ...input, contact, id: randomUUID(), createdAt: new Date().toISOString() };
@@ -111,4 +129,42 @@ export async function saveLead(input: LeadInput): Promise<{ id: string }> {
   all.push(lead);
   await fs.writeFile(file, JSON.stringify(all, null, 2));
   return { id: lead.id };
+}
+
+/**
+ * Alerts the assigned broker about a new lead, or the admins if nobody matched.
+ * Runs after the visitor has already seen their thank-you message.
+ */
+export async function notifyNewLead(leadId: string): Promise<void> {
+  const db = supabaseAdmin();
+  if (!db) return;
+  const { data: lead } = await db
+    .from("leads")
+    .select("id, name, phone, bucket, intent, property_types, areas, budget, timeline, brokers(full_name, whatsapp, email)")
+    .eq("id", leadId)
+    .single();
+  if (!lead) return;
+
+  const summary = leadSummary(lead);
+  const broker = lead.brokers as unknown as { full_name: string; whatsapp: string | null; email: string | null } | null;
+
+  if (broker) {
+    await alert(
+      db,
+      lead.id,
+      "new_lead",
+      [{ whatsapp: broker.whatsapp, email: broker.email, label: broker.full_name }],
+      [summary, lead.name, lead.phone],
+      `New lead for you: ${summary}\n\nClient: ${lead.name}\nWhatsApp: ${lead.phone}\n\nPlease contact them and mark the lead as contacted.`
+    );
+  } else {
+    await alert(
+      db,
+      lead.id,
+      "admin_alert",
+      await adminRecipients(db),
+      ["New lead with no matching broker", summary, lead.phone],
+      `A new lead didn't match any broker and is waiting in the admin queue.\n\n${summary}\nClient: ${lead.name}\nWhatsApp: ${lead.phone}`
+    );
+  }
 }
