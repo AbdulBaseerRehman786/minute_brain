@@ -81,6 +81,24 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="section section--cta" aria-labelledby="informed-title">
+        <div className="container">
+          <div className="informed">
+            <div>
+              <p className="eyebrow">Taxes &amp; fees</p>
+              <h2 id="informed-title" className="section-title">Be more informed</h2>
+              <p className="muted">
+                Capital gains tax, advance tax, stamp duty and society fees: what you pay when you buy or sell in
+                Karachi, with the latest official rates.
+              </p>
+            </div>
+            <Link href="/taxes-and-fees" className="btn btn--primary">
+              See all taxes &amp; fees <Icon name="arrow" size={18} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {latest.length > 0 && (
         <section className="section" aria-labelledby="latest-title">
           <div className="container">

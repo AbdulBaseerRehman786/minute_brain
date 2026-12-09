@@ -20,6 +20,7 @@ export function Footer() {
           <h2 className="footer-heading">Services</h2>
           <ul className="footer-list">
             <li><Link href="/listings">Property listings</Link></li>
+            <li><Link href="/taxes-and-fees">Taxes &amp; fees</Link></li>
             {buckets.map((b) => (
               <li key={b.slug}>
                 <Link href={`/${b.slug}`}>{b.title}</Link>

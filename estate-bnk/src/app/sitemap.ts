@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     { url: site.url, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: `${site.url}/taxes-and-fees`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     ...buckets.map((b) => ({
       url: `${site.url}/${b.slug}`,
       lastModified: now,

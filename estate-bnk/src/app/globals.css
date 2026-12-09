@@ -1108,3 +1108,176 @@ p {
 .section--cta {
   padding: 0 0 48px;
 }
+
+/* "Be more informed" band on the homepage */
+.informed {
+  display: grid;
+  gap: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 28px;
+  padding: 28px 24px;
+}
+.informed .section-title {
+  margin-bottom: 10px;
+}
+.informed p.muted {
+  margin: 0;
+  max-width: 36em;
+}
+.informed .btn {
+  justify-self: start;
+}
+@media (min-width: 760px) {
+  .informed {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 40px 48px;
+  }
+}
+
+/* Taxes & fees page */
+.fees {
+  max-width: 760px;
+}
+.bucket-hero .chips,
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+a.chip {
+  text-decoration: none;
+  color: var(--text);
+}
+a.chip:hover {
+  border-color: var(--accent);
+}
+.fees-note {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.fees-h {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 48px 0 16px;
+  scroll-margin-top: 90px;
+}
+.fees-h--small {
+  font-size: 1.1rem;
+  margin-top: 28px;
+}
+.fee {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 22px 20px;
+  margin-top: 14px;
+}
+.fee h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.fee__law {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.fee p {
+  margin: 8px 0 0;
+}
+.fee-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 14px;
+  font-size: 0.97rem;
+}
+.fee-table th,
+.fee-table td {
+  text-align: left;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fee-table th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.fee-table td:last-child,
+.fee-table th:last-child {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 12px;
+}
+.fee-list {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+}
+.fee-list li {
+  margin-top: 8px;
+}
+.fee-list strong {
+  color: var(--text);
+}
+.fee-sources {
+  padding-left: 20px;
+}
+.fee-sources li {
+  margin-top: 6px;
+}
+.fee-sources a {
+  color: var(--text);
+}
+#calculator {
+  scroll-margin-top: 70px;
+}
+
+/* Advance tax calculator */
+.calc {
+  max-width: 760px;
+}
+.calc__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.calc__row .option {
+  justify-content: center;
+  text-align: center;
+  font-size: 0.95rem;
+}
+.calc__amount {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 10px;
+}
+.calc__result {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.calc__result p {
+  margin: 0;
+}
+.calc__big {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 4px !important;
+}
+.calc > p.small:last-child {
+  margin: 16px 0 0;
+}

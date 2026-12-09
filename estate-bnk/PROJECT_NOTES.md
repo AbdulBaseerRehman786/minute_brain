@@ -47,6 +47,7 @@ These were decided by Claude because Baseer said "Start" without answering the o
 13. **Database security:** every table has Row Level Security switched on. Visitors who aren't logged in can't read or write anything directly; only the website's server can add leads. Brokers will see only leads assigned to them, and admins see everything. This was tested with pretend brokers in a test that was undone afterwards. Supabase's security check is clean apart from two intentional notes: logged-in users can call `is_admin()` and `my_broker_id()`, which the rules need and which only reveal the caller's own role.
 14. **Database changes are kept as files** in `supabase/migrations/` (run in number order), so the database can be rebuilt exactly.
 15. **Colours changed** (Baseer's change, Dec 2026). The brief's black background and #00B4FF blue were replaced with an **off-white background (#FAF9F6)** and **charcoal (#1C1C1C)** for buttons, highlights, the logo and text. Grey text is #5C5C62 (easy to read on off-white). Placeholders stay amber so they're easy to spot. All colours are set at the top of `src/app/globals.css`; the dashboard, browser tab icon and link-preview image follow the same colours.
+16. **Taxes & fees page** (`/taxes-and-fees`, Baseer's request, Dec 2026). The homepage has a "Be more informed" box (below the valuation box) with a button to this page. It covers advance tax on buying (236K) and selling (236C), capital gains tax, the overseas Pakistani filer rate, what changed in July 2026, and a small advance-tax calculator. **Federal rates come only from FBR's own documents** (rate card, Finance Act 2026, FBR circulars), all linked on the page. **Sindh stamp duty/registration, society transfer fees and the annual Sindh property tax are described without numbers**, because no official current figure could be confirmed. Baseer can supply the figures he uses and we'll add them. All rates live in `src/config/fees.ts`: **check them every year after the budget (1 July)** and update `lastChecked`. This needed the FBR sites (fbr.gov.pk, download1.fbr.gov.pk) added to the environment's allowed hosts.
 
 ---
 
@@ -222,6 +223,7 @@ Everything below currently appears as a placeholder. Edit `src/config/site.ts`, 
 - [ ] **The original logo SVG files** (`estate-bnk-mark.svg`, `estate-bnk-logo-on-black.svg`)
 - [x] ~~Brokers~~: 8 supplied and added to the database
 - [ ] **Brokers' email addresses** (optional, for email alerts)
+- [ ] **Stamp duty, registration and society transfer fees** you quote clients for DHA, Clifton etc. (optional), so the Taxes & fees page can show figures. Also your **commission**, if you want it on that page.
 - [ ] **Your father's WhatsApp number**, for admin alerts (and his email for his dashboard login)
 - [ ] **Choose the alert option** (A recommended, plus B), and for A, a spare phone number/SIM that isn't on WhatsApp
 - [ ] **Existing listings:** how many, and where they're kept now. Needed for Step 5.
