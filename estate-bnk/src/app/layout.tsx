@@ -5,6 +5,7 @@ import "@fontsource/montserrat/latin-600.css";
 import "@fontsource/montserrat/latin-700.css";
 import "./globals.css";
 import { site } from "@/config/site";
+import { greetScript } from "@/components/Greeting";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -31,7 +32,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: greetScript }} />
+      </head>
       <body>
         <a href="#main" className="skip-link">
           Skip to content

@@ -5,6 +5,7 @@ import { getPublicListings } from "@/lib/listings-public";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { Detail } from "@/components/Placeholder";
 import { Icon } from "@/components/Icon";
+import { Greeting } from "@/components/Greeting";
 import { site, isPlaceholder, whatsappLink } from "@/config/site";
 
 function jsonLd() {
@@ -38,10 +39,12 @@ export default async function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()) }} />
 
+      <Greeting />
       <section className="hero">
         <div className="container hero__inner">
           <div className="hero__mark">
             <LogoMark size={132} animate />
+            <p className="greet-text" aria-hidden="true">Welcome</p>
           </div>
           <Wordmark className="hero__wordmark" />
           <p className="eyebrow hero__bnk">{site.bnk}</p>
