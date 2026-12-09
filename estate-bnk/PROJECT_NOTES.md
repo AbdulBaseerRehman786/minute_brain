@@ -46,6 +46,7 @@ These were decided by Claude because Baseer said "Start" without answering the o
 12. **Copywriting:** all page text is a draft written from the brief, with no invented statistics. Please review the wording on each bucket page.
 13. **Database security:** every table has Row Level Security switched on. Visitors who aren't logged in can't read or write anything directly; only the website's server can add leads. Brokers will see only leads assigned to them, and admins see everything. This was tested with pretend brokers in a test that was undone afterwards. Supabase's security check is clean apart from two intentional notes: logged-in users can call `is_admin()` and `my_broker_id()`, which the rules need and which only reveal the caller's own role.
 14. **Database changes are kept as files** in `supabase/migrations/` (run in number order), so the database can be rebuilt exactly.
+15. **Colours changed** (Baseer's change, Dec 2026). The brief's black background and #00B4FF blue were replaced with an **off-white background (#FAF9F6)** and **charcoal (#1C1C1C)** for buttons, highlights, the logo and text. Grey text is #5C5C62 (easy to read on off-white). Placeholders stay amber so they're easy to spot. All colours are set at the top of `src/app/globals.css`; the dashboard, browser tab icon and link-preview image follow the same colours.
 
 ---
 
