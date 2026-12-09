@@ -668,8 +668,10 @@ p {
   cursor: pointer;
   transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
 }
-.option:hover {
-  border-color: rgba(28, 28, 28, 0.6);
+@media (hover: hover) {
+  .option:hover {
+    border-color: rgba(28, 28, 28, 0.6);
+  }
 }
 .option:active {
   transform: scale(0.98);
@@ -1107,4 +1109,26 @@ p {
 /* Valuation band sits straight under the four service cards */
 .section--cta {
   padding: 0 0 48px;
+}
+
+/* Tick boxes on "pick all that apply" questions, so it's clear you can choose several */
+.option--multi {
+  gap: 12px;
+}
+.tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid #9a988f;
+  background: var(--surface);
+}
+.option--on .tick {
+  border-color: var(--on-accent);
+  background: var(--on-accent);
+}
+.option--on .tick svg {
+  color: var(--accent);
 }

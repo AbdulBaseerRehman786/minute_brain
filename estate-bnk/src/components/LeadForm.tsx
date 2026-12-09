@@ -243,11 +243,12 @@ export function LeadForm({
                     <button
                       type="button"
                       key={opt}
-                      className={`option ${on ? "option--on" : ""}`}
+                      className={`option option--multi ${on ? "option--on" : ""}`}
                       aria-pressed={on}
                       onClick={() => toggle(q.id, opt)}
                     >
-                      {on && <Icon name="check" size={16} />} {opt}
+                      <span className="tick" aria-hidden="true">{on && <Icon name="check" size={14} />}</span>
+                      {opt}
                     </button>
                   );
                 })}
