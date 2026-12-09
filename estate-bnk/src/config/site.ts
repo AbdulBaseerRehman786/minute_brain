@@ -36,7 +36,7 @@ export const site = {
   ],
 
   // To be supplied:
-  founderName: placeholder("Your father's name, as he'd like it shown"),
+  founderName: "Sami ur Rehman",
   whatsappNumber: placeholder("Main WhatsApp number, e.g. 923001234567"),
   phone: placeholder("Office phone number"),
   email: placeholder("Office email address"),

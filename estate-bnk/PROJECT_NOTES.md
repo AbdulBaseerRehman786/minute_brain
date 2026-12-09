@@ -216,7 +216,7 @@ Everything below currently appears as a placeholder. Edit `src/config/site.ts`, 
 - [ ] **Office phone number**
 - [ ] **Office email address**
 - [ ] **Office hours**
-- [ ] **Your father's name**, as he'd like it shown on the site
+- [x] **Your father's name**: Sami ur Rehman (added Dec 2026)
 - [ ] **How fast you promise to reply to a lead** (finishes the sentence "A broker will contact you on WhatsApp …", e.g. "within 2 working hours")
 - [ ] **2+ real client testimonials**, with the client's permission (name or initials, and area)
 - [ ] **The original logo SVG files** (`estate-bnk-mark.svg`, `estate-bnk-logo-on-black.svg`)
