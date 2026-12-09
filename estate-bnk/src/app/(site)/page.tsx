@@ -61,6 +61,26 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="section section--cta cta-band" aria-labelledby="cta-title">
+        <div className="container">
+          <div className="cta-band__inner">
+            <h2 id="cta-title" className="section-title">
+              Thinking of selling? Start with a free valuation request.
+            </h2>
+            <div className="cta-row">
+              <Link href="/sell-or-rent-out" className="btn btn--primary">
+                Request a free valuation <Icon name="arrow" size={18} />
+              </Link>
+              {wa && (
+                <a href={wa} className="btn btn--ghost" target="_blank" rel="noopener noreferrer">
+                  <Icon name="whatsapp" size={18} /> WhatsApp us
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {latest.length > 0 && (
         <section className="section" aria-labelledby="latest-title">
           <div className="container">
@@ -139,24 +159,6 @@ export default async function Home() {
                 </figcaption>
               </figure>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section cta-band" aria-labelledby="cta-title">
-        <div className="container cta-band__inner">
-          <h2 id="cta-title" className="section-title">
-            Thinking of selling? Start with a free valuation request.
-          </h2>
-          <div className="cta-row">
-            <Link href="/sell-or-rent-out" className="btn btn--primary">
-              Request a free valuation <Icon name="arrow" size={18} />
-            </Link>
-            {wa && (
-              <a href={wa} className="btn btn--ghost" target="_blank" rel="noopener noreferrer">
-                <Icon name="whatsapp" size={18} /> WhatsApp us
-              </a>
-            )}
           </div>
         </div>
       </section>
