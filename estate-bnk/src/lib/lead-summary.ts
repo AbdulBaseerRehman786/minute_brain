@@ -5,11 +5,12 @@ type LeadLike = {
   intent?: string | null;
   property_types?: string[] | null;
   areas?: string[] | null;
+  size_wanted?: string | null;
   budget?: string | null;
   timeline?: string | null;
 };
 
-/** One-line description of a lead, e.g. "Find a Home · buy · House · DHA Phase 8 · 3 – 7 crore". */
+/** One-line description of a lead, e.g. "Find a Home · buy · House · DHA Phase 8 · 500 – 1,000 sq yards". */
 export function leadSummary(l: LeadLike): string {
   return [
     getBucket(l.bucket)?.title ?? l.bucket,
@@ -17,7 +18,8 @@ export function leadSummary(l: LeadLike): string {
     l.intent === "invest" || l.intent === "manage" ? null : l.intent,
     l.property_types?.join(", "),
     l.areas?.join(", "),
-    l.budget,
+    l.size_wanted,
+    l.budget, // older leads only
     l.timeline,
   ]
     .filter(Boolean)

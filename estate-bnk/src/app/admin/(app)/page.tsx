@@ -38,7 +38,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   let query = db
     .from("leads")
     .select(
-      "id, created_at, status, name, bucket, intent, property_types, areas, budget, timeline, assigned_at, assigned_broker_id, brokers(full_name)"
+      "id, created_at, status, name, bucket, intent, property_types, areas, size_wanted, budget, timeline, assigned_at, assigned_broker_id, brokers(full_name)"
     )
     .in("status", view.statuses)
     .order("created_at", { ascending: false })

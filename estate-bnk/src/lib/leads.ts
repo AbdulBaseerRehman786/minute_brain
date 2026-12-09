@@ -60,6 +60,7 @@ function normalise(input: LeadInput) {
     categories: categoriesFor(input.bucket, intent, property_types),
     areas: list(a.areas ?? a.area),
     budget: one(a.budget) ?? null,
+    size_wanted: one(a.size) ?? null,
     timeline: one(a.timeline) ?? null,
   };
 }
@@ -161,7 +162,7 @@ export async function notifyNewLead(leadId: string): Promise<void> {
   if (!db) return;
   const { data: lead } = await db
     .from("leads")
-    .select("id, name, phone, bucket, intent, property_types, areas, budget, timeline, brokers(full_name, whatsapp, email)")
+    .select("id, name, phone, bucket, intent, property_types, areas, size_wanted, budget, timeline, brokers(full_name, whatsapp, email)")
     .eq("id", leadId)
     .single();
   if (!lead) return;

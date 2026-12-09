@@ -20,6 +20,19 @@ export type Question =
       label: string;
       help?: string;
       options: string[];
+      /** Also show a box where the visitor can type their own answer, with this label. */
+      other?: { label: string; placeholder?: string };
+      /**
+       * Different wording/choices depending on an earlier answer, e.g. commercial
+       * sizes in sq ft when they picked "Commercial". First match wins.
+       */
+      variants?: {
+        // only: every answer to `question` is one of these. includes: at least one answer is this.
+        when: { question: string; only?: string[]; includes?: string };
+        label?: string;
+        options: string[];
+        other?: { label: string; placeholder?: string };
+      }[];
     }
   | {
       id: string;
@@ -55,14 +68,35 @@ export type Bucket = {
   questions: Question[];
 };
 
-const purchaseBudgets = [
-  "Under 1 crore",
-  "1 – 3 crore",
-  "3 – 7 crore",
-  "7 – 15 crore",
-  "15 crore +",
-  "Prefer to discuss",
-];
+/** Size question (replaced the budget question). More options can be added to these lists any time. */
+const sizeOptions = ["50 – 500 sq yards", "500 – 1,000 sq yards", "1,000 – 2,000 sq yards", "2,000+ sq yards"];
+const commercialSizeOptions = ["100 – 900 sq ft (15 – 100 sq yards)"];
+
+function sizeQuestion(typeQuestion: string): Question {
+  return {
+    id: "size",
+    kind: "choice",
+    label: "Which size of plot/house are you looking for?",
+    options: sizeOptions,
+    other: { label: "Or type your square yardage", placeholder: "e.g. 600 sq yards" },
+    variants: [
+      {
+        // Only commercial picked: sizes in sq ft and sq yards.
+        when: { question: typeQuestion, only: ["Commercial"] },
+        label: "Which size of commercial property are you looking for?",
+        options: commercialSizeOptions,
+        other: { label: "Or type the size (sq ft or sq yards)", placeholder: "e.g. 1,200 sq ft" },
+      },
+      {
+        // Commercial plus other types (investors): show both sets.
+        when: { question: typeQuestion, includes: "Commercial" },
+        label: "Which size are you looking for?",
+        options: [...sizeOptions, ...commercialSizeOptions],
+        other: { label: "Or type the size (sq yards or sq ft)", placeholder: "e.g. 600 sq yards" },
+      },
+    ],
+  };
+}
 
 const timelines = ["Right away", "Within 3 months", "3 – 12 months", "Just exploring"];
 
@@ -108,7 +142,7 @@ export const buckets: Bucket[] = [
         label: "Which areas interest you?",
         options: areaOptions,
       },
-      { id: "budget", kind: "choice", label: "Typical budget per deal?", options: purchaseBudgets },
+      sizeQuestion("propertyTypes"),
       { id: "timeline", kind: "choice", label: "When are you looking to act?", options: timelines },
     ],
   },
@@ -148,19 +182,7 @@ export const buckets: Bucket[] = [
         options: ["House", "Apartment", "Plot to build on", "Not sure yet"],
       },
       { id: "area", kind: "choice", label: "Which area do you prefer?", options: areaOptions },
-      {
-        id: "budget",
-        kind: "choice",
-        label: "What's your budget?",
-        help: "For rentals, pick the closest monthly amount.",
-        options: [
-          ...purchaseBudgets.slice(0, 5),
-          "Rent: under 1 lakh / month",
-          "Rent: 1 – 3 lakh / month",
-          "Rent: 3 lakh + / month",
-          "Prefer to discuss",
-        ],
-      },
+      sizeQuestion("propertyType"),
       { id: "timeline", kind: "choice", label: "When do you need it?", options: timelines },
     ],
   },
@@ -273,4 +295,20 @@ export const buckets: Bucket[] = [
 
 export function getBucket(slug: string): Bucket | undefined {
   return buckets.find((b) => b.slug === slug);
+}
+
+/** The wording and choices to show for a question, given the answers so far. */
+export function resolveQuestion(q: Question, answers: Record<string, string | string[]>): Question {
+  if (q.kind !== "choice" || !q.variants) return q;
+  for (const v of q.variants) {
+    const a = answers[v.when.question];
+    const picked = Array.isArray(a) ? a : a ? [a] : [];
+    if (!picked.length) continue;
+    const matchOnly = v.when.only ? picked.every((p) => v.when.only!.includes(p)) : true;
+    const matchIncludes = v.when.includes ? picked.includes(v.when.includes) : true;
+    if (matchOnly && matchIncludes) {
+      return { ...q, label: v.label ?? q.label, options: v.options, other: v.other ?? q.other };
+    }
+  }
+  return q;
 }

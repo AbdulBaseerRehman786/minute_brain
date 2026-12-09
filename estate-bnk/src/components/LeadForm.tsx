@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Question } from "@/config/buckets";
+import { resolveQuestion, type Question } from "@/config/buckets";
 import { Icon } from "./Icon";
 
 type Answers = Record<string, string | string[]>;
@@ -53,11 +53,23 @@ export function LeadForm({
   }, [step, status]);
 
   const isContactStep = step === questions.length;
-  const q = questions[step];
+  const q = questions[step] ? resolveQuestion(questions[step], answers) : undefined;
+  const [otherText, setOtherText] = useState("");
 
   function choose(id: string, value: string) {
     setAnswers((a) => ({ ...a, [id]: value }));
+    setOtherText("");
+    setErrors({});
     setStep((s) => s + 1);
+  }
+
+  function chooseOther(id: string) {
+    const value = otherText.trim();
+    if (!value) {
+      setErrors({ [id]: "Please type a size, or pick one of the options above." });
+      return;
+    }
+    choose(id, value);
   }
 
   function toggle(id: string, value: string) {
@@ -194,6 +206,31 @@ export function LeadForm({
                   {opt}
                 </button>
               ))}
+            </div>
+          )}
+
+          {q.kind === "choice" && q.other && (
+            <div className="field other-answer">
+              <label htmlFor={`f-${q.id}-other`}>{q.other.label}</label>
+              <input
+                id={`f-${q.id}-other`}
+                className="input"
+                placeholder={q.other.placeholder}
+                value={otherText}
+                onChange={(e) => setOtherText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    chooseOther(q.id);
+                  }
+                }}
+                aria-invalid={!!errors[q.id]}
+                aria-describedby={errors[q.id] ? `e-${q.id}` : undefined}
+              />
+              {errors[q.id] && <p className="error" id={`e-${q.id}`} role="alert">{errors[q.id]}</p>}
+              <button type="button" className="btn btn--ghost btn--block" onClick={() => chooseOther(q.id)}>
+                Continue with this size <Icon name="arrow" size={18} />
+              </button>
             </div>
           )}
 

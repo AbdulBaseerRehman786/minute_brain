@@ -1079,3 +1079,16 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+/* "Or type your own size" box under a choice question */
+.other-answer {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.other-answer label {
+  color: var(--muted);
+}
+.other-answer .btn {
+  margin-top: 10px;
+}

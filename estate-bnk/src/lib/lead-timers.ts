@@ -6,7 +6,7 @@ import { leadSummary } from "./lead-summary";
 type Broker = { full_name: string; whatsapp: string | null; email: string | null };
 
 const LEAD_FIELDS =
-  "id, name, phone, bucket, intent, property_types, areas, budget, timeline, assigned_at, created_at, brokers(full_name, whatsapp, email)";
+  "id, name, phone, bucket, intent, property_types, areas, size_wanted, budget, timeline, assigned_at, created_at, brokers(full_name, whatsapp, email)";
 
 /**
  * Runs every few minutes (scheduled by the hosting service).
