@@ -19,6 +19,3 @@ export function Greeting() {
   }, []);
   return <div className="greet-layer" aria-hidden="true" />;
 }
-
-/** Runs in <head> before paint: greet once per browser session, homepage only. */
-export const greetScript = `try{if(location.pathname==="/"&&!sessionStorage.getItem("ebnk-greeted")){document.documentElement.classList.add("greet");sessionStorage.setItem("ebnk-greeted","1")}}catch(e){}`;

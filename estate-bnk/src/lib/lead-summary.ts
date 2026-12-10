@@ -10,7 +10,7 @@ type LeadLike = {
   timeline?: string | null;
 };
 
-/** One-line description of a lead, e.g. "Find a Home · buy · House · DHA Phase 8 · 500 – 1,000 sq yards". */
+/** One-line description of a lead, e.g. "Buy or Rent a Home · buy · House · DHA Phase 8 · 500 – 1,000 sq yards". */
 export function leadSummary(l: LeadLike): string {
   return [
     getBucket(l.bucket)?.title ?? l.bucket,

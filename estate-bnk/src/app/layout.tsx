@@ -5,7 +5,7 @@ import "@fontsource/montserrat/latin-600.css";
 import "@fontsource/montserrat/latin-700.css";
 import "./globals.css";
 import { site } from "@/config/site";
-import { greetScript } from "@/components/Greeting";
+import { earlyScripts } from "@/lib/early-scripts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: greetScript }} />
+        <script dangerouslySetInnerHTML={{ __html: earlyScripts }} />
       </head>
       <body>
         <a href="#main" className="skip-link">

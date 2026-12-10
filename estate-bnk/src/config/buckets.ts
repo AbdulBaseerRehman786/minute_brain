@@ -149,7 +149,7 @@ export const buckets: Bucket[] = [
   },
   {
     slug: "find-a-home",
-    title: "Find a Home",
+    title: "Buy or Rent a Home",
     cardText: "Buying or renting a house, apartment or plot to build on. We'll guide you to the right fit.",
     icon: "home",
     page: {

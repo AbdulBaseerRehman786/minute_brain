@@ -40,7 +40,7 @@ export function categoriesFor(bucket: string, intent: string | null, propertyTyp
     const c = byPropertyType[t];
     if (c) cats.add(c);
   }
-  // "Find a Home" with "Not sure yet" → treat as residential.
+  // "Buy or Rent a Home" with "Not sure yet" → treat as residential.
   if (cats.size === 0 && bucket === "find-a-home") cats.add("residential");
   return [...cats];
 }

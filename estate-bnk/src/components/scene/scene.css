@@ -1,0 +1,860 @@
+/* ============ Homepage scene: Karachi coastline (rough version) ============ */
+
+.scene {
+  /* Day palette (matches the office photo: soft blue sky, grey panels, blue glass) */
+  --ink: #1c1c1c;
+  --clad: #b7bbc0;
+  --seam: #a4a9af;
+  --strip: #e3e5e7;
+  --recess: #46545d;
+  --plant: #5b7d4c;
+  --trunk: #6b5a46;
+  --rail: rgba(150, 200, 215, 0.55);
+  --mullion: #3f4b52;
+  --g1: #2f6f8b;
+  --g2: #6aaec6;
+  --glassdark: #24333b;
+  --granite: #2a2c30;
+  --graniteSeam: #3b3e43;
+  --curtain: #ebe5d8;
+  --step: #8d8f92;
+  --pave: #cfcac0;
+  --sand1: #e7dcc5;
+  --sand2: #d6c6a6;
+  --sky-back: #cfd8e0;
+  --sky-front: #b9c5cf;
+
+  /* Office size drives the layout: the bubbles sit either side of it. */
+  --office-h: min(50svh, 540px);
+  --office-w: calc(var(--office-h) * 0.851);
+  --ground: 21%;
+
+  position: relative;
+  height: calc(100svh - 64px);
+  min-height: 560px;
+  max-height: 1000px;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--ink);
+  background: #dfe7ee;
+}
+
+html.scene-night .scene {
+  --ink: #f2f5f9;
+  --clad: #3e444d;
+  --seam: #353a42;
+  --strip: #59606a;
+  --recess: #19222b;
+  --plant: #23321f;
+  --trunk: #2a241d;
+  --rail: rgba(120, 200, 255, 0.32);
+  --mullion: #1a2228;
+  --g1: #1b78a8;
+  --g2: #93dcff;
+  --glassdark: #0f1a22;
+  --granite: #121317;
+  --graniteSeam: #1d1f24;
+  --curtain: #f1d49c;
+  --step: #2c2d30;
+  --pave: #34353a;
+  --sand1: #2c2c31;
+  --sand2: #222227;
+  --sky-back: #111a2a;
+  --sky-front: #0b1320;
+  background: #08101d;
+}
+
+.scene * {
+  transition: fill 1.4s ease, background-color 1.4s ease, opacity 1.4s ease;
+}
+
+.scene__cam,
+.scene__drift,
+.scene__intro,
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Camera: pulls back once on arrival, drifts very slowly, zooms towards a chosen bubble. */
+.scene__cam {
+  transform-origin: var(--cx, 50%) var(--cy, 50%);
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.scene__cam.is-zoomed {
+  transform: scale(1.07);
+}
+.scene__drift {
+  animation: s-drift 20s ease-in-out infinite alternate;
+}
+.scene__intro {
+  animation: s-dolly 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes s-drift {
+  to {
+    transform: scale(1.03) translate(-0.6%, -0.4%);
+  }
+}
+@keyframes s-dolly {
+  from {
+    transform: scale(1.14) translateY(3%);
+  }
+}
+
+/* Parallax: each layer follows the mouse by its depth. */
+.layer {
+  --d: 1;
+  transform: translate3d(calc(var(--mx, 0) * var(--d) * -7px), calc(var(--my, 0) * var(--d) * -4px), 0);
+  transition: transform 0.5s ease-out;
+}
+.layer--clouds { --d: 1; }
+.layer--birds { --d: 1.5; }
+.layer--far { --d: 2; }
+.layer--office { --d: 4; }
+.layer--sea { --d: 6; }
+
+/* ---------- Sky ---------- */
+.sky {
+  position: absolute;
+  inset: -6%;
+}
+.sky--day {
+  background: linear-gradient(180deg, #9dbcd6 0%, #c3d5e3 40%, #e6ebee 66%, #f1f0ec 76%);
+}
+.sky--night {
+  background: linear-gradient(180deg, #040912 0%, #0b1526 42%, #1a2b44 70%, #26395a 78%);
+  opacity: 0;
+}
+html.scene-night .sky--night {
+  opacity: 1;
+}
+.sun {
+  position: absolute;
+  top: 9%;
+  right: 13%;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 252, 240, 0.95) 0%, rgba(255, 248, 225, 0.5) 30%, transparent 68%);
+}
+html.scene-night .sun {
+  opacity: 0;
+}
+.moon {
+  position: absolute;
+  top: 13%;
+  left: 15%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f3f0e6;
+  box-shadow: 0 0 30px 8px rgba(243, 240, 230, 0.25);
+}
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  animation: s-twinkle 3.2s ease-in-out infinite alternate;
+}
+@keyframes s-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+/* ---------- Clouds and birds ---------- */
+.cloud {
+  position: absolute;
+  left: 0;
+  fill: rgba(255, 255, 255, 0.85);
+  animation: s-cloud linear infinite;
+}
+html.scene-night .cloud {
+  fill: rgba(150, 170, 205, 0.1);
+}
+.cloud--a { top: 13%; width: 240px; animation-duration: 95s; animation-delay: -30s; }
+.cloud--b { top: 25%; width: 170px; animation-duration: 125s; animation-delay: -85s; opacity: 0.8; }
+.cloud--c { top: 6%; width: 300px; animation-duration: 160s; animation-delay: -10s; opacity: 0.7; }
+@keyframes s-cloud {
+  from {
+    transform: translateX(-35vw);
+  }
+  to {
+    transform: translateX(120vw);
+  }
+}
+
+.birds {
+  position: absolute;
+  top: 21%;
+  left: 0;
+  width: 90px;
+  height: 40px;
+  animation: s-fly 36s linear infinite;
+  animation-delay: -9s;
+}
+.bird {
+  position: absolute;
+  width: 20px;
+}
+.bird--1 { left: 0; top: 10px; }
+.bird--2 { left: 28px; top: 0; width: 16px; }
+.bird--3 { left: 52px; top: 16px; width: 14px; }
+.bird__wings {
+  fill: none;
+  stroke: #3b4650;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transform-origin: 15px 7px;
+  animation: s-flap 0.55s ease-in-out infinite alternate;
+}
+.bird--2 .bird__wings { animation-delay: -0.2s; }
+.bird--3 .bird__wings { animation-delay: -0.35s; }
+html.scene-night .birds {
+  opacity: 0;
+}
+@keyframes s-fly {
+  from {
+    transform: translate(-10vw, 0);
+  }
+  50% {
+    transform: translate(50vw, -18px);
+  }
+  to {
+    transform: translate(110vw, 6px);
+  }
+}
+@keyframes s-flap {
+  to {
+    transform: scaleY(0.35);
+  }
+}
+
+/* ---------- Distant city and the Mazar-e-Quaid ---------- */
+.skyline {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  bottom: 26%;
+}
+.skyline--back {
+  height: 15%;
+}
+.skyline--back .sky-blocks {
+  fill: var(--sky-back);
+}
+.skyline--front {
+  height: 8%;
+  transform: scaleX(-1);
+}
+.skyline--front .sky-blocks {
+  fill: var(--sky-front);
+}
+.sky-light {
+  fill: #ffd685;
+  opacity: 0;
+}
+html.scene-night .sky-light {
+  opacity: 0.85;
+  animation: s-flicker 9s steps(1) infinite;
+}
+@keyframes s-flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  46% {
+    opacity: 0.15;
+  }
+  52% {
+    opacity: 0.85;
+  }
+}
+
+.mazar {
+  position: absolute;
+  bottom: 25.6%;
+  left: 15%;
+  height: 10.5%;
+  min-height: 46px;
+  width: auto;
+  aspect-ratio: 200 / 150;
+  z-index: 1;
+}
+.m-base { fill: #d9d5ca; }
+.m-body { fill: #f3f1eb; }
+.m-shade { fill: #dedad1; }
+.m-frame { fill: #e9e6de; }
+.m-arch { fill: #8e98a2; }
+.m-dome { fill: #f6f4ef; }
+.m-domeShade { fill: #e2dfd6; }
+.m-finial { fill: #b6b1a3; }
+html.scene-night .mazar {
+  filter: drop-shadow(0 0 10px rgba(225, 235, 255, 0.45));
+}
+html.scene-night .m-base { fill: #8d96a6; }
+html.scene-night .m-body,
+html.scene-night .m-dome { fill: #eef2f8; }
+html.scene-night .m-shade,
+html.scene-night .m-domeShade { fill: #b8c4d4; }
+html.scene-night .m-frame { fill: #dfe6f0; }
+html.scene-night .m-arch { fill: #24344c; }
+
+/* ---------- Beach, sea and waves ---------- */
+.shore {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 19%;
+  height: 8%;
+  background: linear-gradient(180deg, var(--sand1), var(--sand2));
+}
+.shore__wet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: rgba(120, 100, 70, 0.18);
+}
+.shore__foam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 14px;
+  overflow: hidden;
+  animation: s-lap 5.5s ease-in-out infinite;
+}
+.shore__foam .wave-track {
+  top: 0;
+  height: 100%;
+  animation-duration: 48s;
+}
+.shore__foam .wave {
+  fill: rgba(255, 255, 255, 0.9);
+  transform: scaleY(-1);
+  animation: none;
+}
+html.scene-night .shore__foam {
+  opacity: 0.45;
+}
+@keyframes s-lap {
+  0% {
+    transform: translateY(10px) scaleY(0.6);
+    opacity: 0;
+  }
+  35% {
+    transform: translateY(-4px) scaleY(1);
+    opacity: 0.95;
+  }
+  60% {
+    transform: translateY(-7px) scaleY(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(12px) scaleY(0.6);
+    opacity: 0;
+  }
+}
+
+.sea {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 0;
+  height: 19.5%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #8fb7c7 0%, #5f97ad 45%, #3f7c95 100%);
+}
+html.scene-night .sea {
+  background: linear-gradient(180deg, #13304a 0%, #0b1f33 50%, #06121f 100%);
+}
+.sea__glow {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 44%;
+  height: 100%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 45% 100% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 75%);
+  animation: s-shimmer 3.5s ease-in-out infinite alternate;
+}
+html.scene-night .sea__glow {
+  background: radial-gradient(ellipse 40% 100% at 50% 0%, rgba(130, 205, 255, 0.55), rgba(130, 205, 255, 0.08) 70%, transparent 85%);
+}
+@keyframes s-shimmer {
+  to {
+    opacity: 0.55;
+    transform: translateX(-50%) scaleX(1.15);
+  }
+}
+.wave-track {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  animation: s-roll linear infinite;
+}
+.wave {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: s-bob 3.6s ease-in-out infinite alternate;
+}
+.wave-track--1 { top: 4%; height: 22%; animation-duration: 34s; }
+.wave-track--2 { top: 26%; height: 30%; animation-duration: 24s; }
+.wave-track--3 { top: 52%; height: 50%; animation-duration: 16s; }
+.wave-track--1 .wave { fill: rgba(255, 255, 255, 0.22); }
+.wave-track--2 .wave { fill: rgba(255, 255, 255, 0.2); animation-delay: -1.2s; }
+.wave-track--3 .wave { fill: rgba(30, 92, 120, 0.5); animation-delay: -2.1s; }
+html.scene-night .wave-track--1 .wave,
+html.scene-night .wave-track--2 .wave { fill: rgba(140, 200, 255, 0.12); }
+html.scene-night .wave-track--3 .wave { fill: rgba(4, 12, 22, 0.55); }
+@keyframes s-roll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes s-bob {
+  to {
+    transform: translateY(14%);
+  }
+}
+
+/* ---------- The office ---------- */
+.office {
+  position: absolute;
+  left: 50%;
+  bottom: var(--ground);
+  height: var(--office-h);
+  width: auto;
+  aspect-ratio: 770 / 905;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+html.scene-night .office {
+  filter: drop-shadow(0 0 24px rgba(90, 190, 255, 0.32));
+}
+.o-clad { fill: var(--clad); }
+.o-seam { fill: var(--seam); }
+.o-strip { fill: var(--strip); }
+.o-recess { fill: var(--recess); }
+.o-plant circle { fill: var(--plant); }
+.o-trunk { fill: var(--trunk); }
+.o-rail { fill: var(--rail); }
+.o-mullion { fill: var(--mullion); }
+.o-g1 { stop-color: var(--g1); }
+.o-g2 { stop-color: var(--g2); }
+.o-glassdark { fill: var(--glassdark); }
+.o-granite { fill: var(--granite); }
+.o-graniteSeam { fill: var(--graniteSeam); }
+.o-curtain { fill: var(--curtain); }
+.o-step { fill: var(--step); }
+.o-pave { fill: var(--pave); }
+.o-sheen {
+  mix-blend-mode: screen;
+  transform-box: fill-box;
+  animation: s-sheen 9s ease-in-out infinite;
+}
+@keyframes s-sheen {
+  0%,
+  100% {
+    transform: translateX(-40%);
+    opacity: 0;
+  }
+  50% {
+    transform: translateX(40%);
+    opacity: 1;
+  }
+}
+html.scene-night .o-flick {
+  animation: s-pane 10s steps(1) infinite;
+}
+@keyframes s-pane {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.35;
+  }
+  44% {
+    opacity: 1;
+  }
+}
+html.scene-night .o-door {
+  fill: #2c4c63;
+}
+
+/* ---------- Headline ---------- */
+.scene__title {
+  position: absolute;
+  z-index: 5;
+  top: 5%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(92%, 760px);
+  text-align: center;
+  animation: fade-up 0.8s 0.4s var(--ease) both;
+}
+.scene__eyebrow {
+  justify-content: center;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.scene__h1 {
+  font-size: clamp(1.15rem, 2.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  text-shadow: 0 1px 14px rgba(241, 240, 236, 0.8);
+}
+html.scene-night .scene__h1 {
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- The four bubbles ---------- */
+.scene__bubbles {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--ground) + var(--office-h) * 0.12);
+  height: calc(var(--office-h) * 0.78);
+  display: grid;
+  grid-template-columns: 1fr var(--office-w) 1fr;
+  pointer-events: none;
+}
+.bubble-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 0 2vw;
+}
+.bubble-col--left {
+  align-items: flex-end;
+}
+.bubble-col--right {
+  align-items: flex-start;
+}
+.bubble {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 160px;
+  text-decoration: none;
+  color: var(--ink);
+  animation: s-float 4.2s ease-in-out infinite alternate;
+  -webkit-tap-highlight-color: transparent;
+}
+.bubble:focus-visible {
+  outline: none;
+}
+.bubble:focus-visible .bubble__orb {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+@keyframes s-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-12px);
+  }
+}
+.bubble__orb {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  color: #1c1c1c;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.78) 45%, rgba(230, 240, 246, 0.55) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 14px 30px -8px rgba(28, 40, 52, 0.35),
+    0 0 0 7px rgba(255, 255, 255, 0.22),
+    inset 0 -6px 14px rgba(120, 160, 185, 0.25);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.bubble:hover .bubble__orb,
+.bubble.is-playing .bubble__orb {
+  transform: scale(1.08);
+  box-shadow:
+    0 18px 36px -8px rgba(28, 40, 52, 0.4),
+    0 0 0 10px rgba(255, 255, 255, 0.3),
+    inset 0 -6px 14px rgba(120, 160, 185, 0.25);
+}
+html.scene-night .bubble__orb {
+  color: #e9f7ff;
+  background: radial-gradient(circle at 32% 28%, rgba(170, 225, 255, 0.55) 0%, rgba(40, 110, 160, 0.45) 55%, rgba(10, 40, 70, 0.55) 100%);
+  border-color: rgba(160, 220, 255, 0.75);
+  box-shadow:
+    0 0 26px rgba(90, 190, 255, 0.55),
+    0 0 0 7px rgba(90, 190, 255, 0.12);
+}
+.bubble__label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(250, 249, 246, 0.82);
+  box-shadow: 0 4px 14px rgba(28, 28, 28, 0.08);
+}
+html.scene-night .bubble__label {
+  background: rgba(8, 16, 29, 0.72);
+  color: #f2f5f9;
+}
+
+/* The animation card above a bubble */
+.bubble__stage {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  width: 230px;
+  padding: 6px 6px 10px;
+  border-radius: 22px;
+  background: rgba(250, 249, 246, 0.96);
+  box-shadow: 0 20px 50px -12px rgba(28, 40, 52, 0.4);
+  animation: s-pop 0.18s var(--ease) both;
+  overflow: hidden;
+}
+.bubble--left .bubble__stage {
+  left: 50%;
+  transform-origin: 0 100%;
+}
+.bubble--right .bubble__stage {
+  right: 50%;
+  transform-origin: 100% 100%;
+}
+html.scene-night .bubble__stage {
+  background: rgba(10, 20, 36, 0.94);
+  border: 1px solid rgba(120, 200, 255, 0.35);
+}
+@keyframes s-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(8px);
+  }
+}
+.bubble__progress {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 6px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+  display: none;
+}
+.bubble.is-going .bubble__progress {
+  display: block;
+}
+.bubble__progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: left;
+  animation: s-progress 1s linear both;
+}
+@keyframes s-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- Invest animation (about 1 second) ---------- */
+.anim {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ia-plot,
+.ia-building,
+.ia-sold,
+.ia-spark {
+  transform-box: fill-box;
+}
+.ia-land { fill: #dccfae; }
+.ia-edge { fill: none; stroke: #1c1c1c; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ia-plot {
+  transform-origin: center;
+  animation: ia-plot 0.2s ease-out both;
+}
+@keyframes ia-plot {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.ia-stake { fill: #6b5a46; }
+.ia-board { fill: #1c1c1c; }
+.ia-soldText {
+  fill: #faf9f6;
+  font: 700 11px/1 var(--font);
+  letter-spacing: 1.5px;
+}
+.ia-sold {
+  animation: ia-drop 0.3s 0.12s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes ia-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+}
+.ia-left { fill: #8f9aa4; }
+.ia-right { fill: #c4ccd3; }
+.ia-roof { fill: #e7ebee; }
+.ia-building {
+  transform-origin: 50% 100%;
+  animation: ia-rise 0.48s 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.08) both;
+}
+@keyframes ia-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+.ia-floor polygon {
+  fill: #2f6f8b;
+}
+.ia-floor {
+  opacity: 0.35;
+  animation: ia-light 0.18s ease-out both;
+}
+@keyframes ia-light {
+  to {
+    opacity: 1;
+  }
+}
+.ia-spark path {
+  fill: #d9a441;
+}
+.ia-spark {
+  transform-origin: center;
+  animation: ia-spark 0.35s 0.82s ease-out both;
+}
+@keyframes ia-spark {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-40deg);
+  }
+}
+html.scene-night .ia-land { fill: #2f3b4c; }
+html.scene-night .ia-edge { stroke: #9fd8ff; }
+html.scene-night .ia-left { fill: #22364a; }
+html.scene-night .ia-right { fill: #335171; }
+html.scene-night .ia-roof { fill: #4a6b8c; }
+html.scene-night .ia-floor polygon { fill: #9fe0ff; }
+html.scene-night .ia-board { fill: #eef2f8; }
+html.scene-night .ia-soldText { fill: #0b1424; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 699px) {
+  .scene {
+    --office-h: 36svh;
+    min-height: 520px;
+  }
+  .scene__bubbles {
+    grid-template-columns: minmax(0, 1fr) var(--office-w) minmax(0, 1fr);
+  }
+  .bubble-col--left {
+    align-items: flex-start;
+  }
+  .bubble-col--right {
+    align-items: flex-end;
+  }
+  .scene__bubbles {
+    bottom: calc(var(--ground) + var(--office-h) * 0.24);
+    height: calc(var(--office-h) * 0.86);
+  }
+  .bubble-col {
+    padding: 0 2px;
+  }
+  .bubble {
+    width: 88px;
+    gap: 6px;
+  }
+  .bubble__orb {
+    width: 58px;
+    height: 58px;
+  }
+  .bubble__orb svg {
+    width: 22px;
+    height: 22px;
+  }
+  .bubble__label {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 10px;
+  }
+  .bubble__stage {
+    width: 190px;
+  }
+  .mazar {
+    left: 6%;
+    height: 7%;
+    min-height: 34px;
+  }
+  .sun {
+    width: 120px;
+    height: 120px;
+    right: 4%;
+  }
+}
+
+/* ---------- Lighter version: reduced motion, data saver or low-memory phones ---------- */
+html.scene-lite .scene__cam,
+html.scene-lite .scene__cam *,
+html.scene-lite .bubble {
+  animation: none !important;
+}
+html.scene-lite .office,
+html.scene-lite .mazar {
+  filter: none !important;
+}
+html.scene-lite .layer {
+  transform: none;
+}
+html.scene-lite .shore__foam {
+  opacity: 0.8;
+}
+
+/* Desktop: the animation card opens beside the bubble (outer side), clear of the headline. */
+@media (min-width: 700px) {
+  .bubble__stage {
+    bottom: auto;
+    top: -40px;
+  }
+  .bubble--right .bubble__stage {
+    right: auto;
+    left: calc(100% - 10px);
+    transform-origin: 0 50%;
+  }
+  .bubble--left .bubble__stage {
+    left: auto;
+    right: calc(100% - 10px);
+    transform-origin: 100% 50%;
+  }
+}
+@media (max-width: 699px) {
+  .moon {
+    left: auto;
+    right: 9%;
+    top: 30%;
+    width: 30px;
+    height: 30px;
+  }
+}
