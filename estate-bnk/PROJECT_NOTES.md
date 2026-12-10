@@ -28,6 +28,16 @@ _Last updated: 9 December 2026 (Phase 1, Step 5: listings done; preview live at 
 
 ---
 
+## Saved versions (restore points)
+
+To go back to one of these, ask Claude: "restore the website to the saved version from <date>". Every version is kept in GitHub history, and Vercel keeps each live version, so a restore is quick and nothing is lost.
+
+| Saved | Website code (GitHub commit) | Live site (Vercel deployment) | What it includes |
+|---|---|---|---|
+| 10 Dec 2026 | `bb09bc8` on branch `claude/estate-bnk-website-prompt-o0uf4h` | `dpl_C7WXuWDkh5Y9AFg75sQP2r7RJrhR` | Off-white/charcoal colours, size question instead of budget, Sami ur Rehman on homepage, valuation box under the 4 options, "You can pick more than one" hint, Taxes & fees page + calculator, one-second greeting |
+
+The database (leads, brokers, listings, settings) isn't part of these saves: website changes don't touch it.
+
 ## Decisions made (and why)
 
 These were decided by Claude because Baseer said "Start" without answering the opening questions. Any of them can be changed.
