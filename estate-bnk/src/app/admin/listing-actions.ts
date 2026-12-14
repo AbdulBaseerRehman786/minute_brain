@@ -68,6 +68,17 @@ export async function saveListing(_prev: ListingFormState, form: FormData): Prom
     description: s("description").slice(0, 5000) || null,
     status,
     published: form.get("published") === "on",
+    facing: s("facing").slice(0, 40) || null,
+    features: [
+      ...form.getAll("features").map((f) => String(f).trim()),
+      ...s("features_other").split(",").map((f) => f.trim()),
+    ]
+      .filter(Boolean)
+      .map((f) => f.slice(0, 60))
+      .filter((f, i, a) => a.indexOf(f) === i)
+      .slice(0, 12),
+    road_width: s("road_width").slice(0, 40) || null,
+    paperwork: s("paperwork").slice(0, 60) || null,
   };
 
   // Owner: brokers always own their own listings; admins can pick any broker.

@@ -3,7 +3,11 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  FACING_OPTIONS,
+  FEATURE_OPTIONS,
   LISTING_AREAS,
+  PAPERWORK_OPTIONS,
+  ROAD_WIDTH_OPTIONS,
   LISTING_STATUS,
   LISTING_TYPES,
   PROPERTY_TYPES,
@@ -117,6 +121,50 @@ export function ListingEditor({ listing: l, plotNo, isAdmin, brokers, myBrokerId
               </div>
             </div>
           )}
+        </div>
+      </section>
+
+      <section className="a-card a-stack">
+        <h2 className="a-h2">Key details <span className="muted small">(shown on the website; leave blank if not sure)</span></h2>
+        <div className="a-grid2 a-grid2--tight">
+          <div className="field">
+            <label htmlFor="facing">Facing</label>
+            <input id="facing" name="facing" className="input" list="facing-list" maxLength={40} defaultValue={l?.facing ?? ""} placeholder="e.g. West" />
+            <datalist id="facing-list">{FACING_OPTIONS.map((o) => <option key={o} value={o} />)}</datalist>
+          </div>
+          <div className="field">
+            <label htmlFor="road_width">Road width</label>
+            <input id="road_width" name="road_width" className="input" list="road-list" maxLength={40} defaultValue={l?.road_width ?? ""} placeholder="e.g. 60 ft" />
+            <datalist id="road-list">{ROAD_WIDTH_OPTIONS.map((o) => <option key={o} value={o} />)}</datalist>
+          </div>
+          <div className="field">
+            <label htmlFor="paperwork">Paperwork</label>
+            <select id="paperwork" name="paperwork" className="input" defaultValue={l?.paperwork ?? ""}>
+              <option value="">Not sure / don&apos;t show</option>
+              {PAPERWORK_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+              {l?.paperwork && !PAPERWORK_OPTIONS.includes(l.paperwork) && <option>{l.paperwork}</option>}
+            </select>
+          </div>
+        </div>
+        <fieldset className="a-fieldset">
+          <legend>Location</legend>
+          <div className="a-checks">
+            {FEATURE_OPTIONS.map((o) => (
+              <label key={o} className="a-check">
+                <input type="checkbox" name="features" value={o} defaultChecked={l?.features?.includes(o)} /> {o}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="field">
+          <label htmlFor="features_other">Other location details <span className="muted">(optional, separate with commas)</span></label>
+          <input
+            id="features_other"
+            name="features_other"
+            className="input"
+            defaultValue={(l?.features ?? []).filter((f) => !FEATURE_OPTIONS.includes(f)).join(", ")}
+            placeholder="e.g. Near mosque"
+          />
         </div>
       </section>
 

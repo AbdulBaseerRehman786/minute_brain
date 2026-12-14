@@ -959,6 +959,12 @@ p {
   color: var(--muted);
   font-size: 0.9rem;
 }
+.listing-card__key {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 4px;
+}
 .listing-card__updated {
   color: var(--muted);
   font-size: 0.78rem;

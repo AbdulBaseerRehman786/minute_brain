@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { LISTING_STATUS, LISTING_TYPES, PROPERTY_TYPES, formatDate, formatPKR, formatSize, photoUrl } from "@/config/listings";
+import { LISTING_STATUS, LISTING_TYPES, PROPERTY_TYPES, formatDate, formatPKR, formatSize, keySummary, photoUrl } from "@/config/listings";
 import type { PublicListing } from "@/lib/listings-public";
 
 export function ListingCard({ l }: { l: PublicListing }) {
   const cover = l.photos[0];
   const size = formatSize(l);
+  const key = keySummary(l);
   return (
     <Link href={`/listings/${l.id}`} className="listing-card">
       <span className="listing-card__img">
@@ -25,6 +26,7 @@ export function ListingCard({ l }: { l: PublicListing }) {
             .filter(Boolean)
             .join(" · ")}
         </span>
+        {key && <span className="listing-card__key">{key}</span>}
         <span className="listing-card__updated">Last updated {formatDate(l.updated_at)}</span>
       </span>
     </Link>

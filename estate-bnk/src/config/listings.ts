@@ -53,7 +53,32 @@ export type Listing = {
   description: string | null;
   status: ListingStatus;
   published: boolean;
+  facing: string | null;
+  features: string[];
+  road_width: string | null;
+  paperwork: string | null;
 };
+
+/** Suggestions for the key-detail fields (any other text can be typed too). */
+export const FACING_OPTIONS = ["West", "East", "North", "South", "West and East", "North and South"];
+export const FEATURE_OPTIONS = [
+  "Corner",
+  "Next to corner",
+  "Main road / boulevard",
+  "Park-facing",
+  "Beach / sea-facing",
+  "Cul-de-sac (gola)",
+  "Facing commercial",
+  "Street plot",
+];
+export const ROAD_WIDTH_OPTIONS = ["30–40 ft", "50 ft", "60 ft", "100 ft or more"];
+export const PAPERWORK_OPTIONS = ["Transfer-ready", "Transfer in process"];
+
+/** "West-facing · Corner" style summary for cards. */
+export function keySummary(l: Pick<Listing, "facing" | "features">): string | null {
+  const parts = [l.facing ? `${l.facing}-facing` : null, ...(l.features ?? []).filter((f) => f !== "Street plot")];
+  return parts.filter(Boolean).join(" · ") || null;
+}
 
 export type ListingPhoto = { id: string; listing_id: string; path: string; thumb_path: string; sort: number };
 
