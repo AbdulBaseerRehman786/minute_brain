@@ -22,11 +22,13 @@ export default async function EditListing({
   const { saved } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const db = await supabaseServer();
-  const [{ data: listing }, { data: photos }, { data: brokers }] = await Promise.all([
+  const [{ data: listing }, { data: photos }, { data: brokers }, { data: priv }] = await Promise.all([
     db.from("listings").select("*, brokers(full_name)").eq("id", id).maybeSingle(),
     db.from("listing_photos").select("*").eq("listing_id", id).order("sort"),
     me.isAdmin ? db.from("brokers").select("id, full_name").order("full_name") : Promise.resolve({ data: null }),
+    db.from("listing_private").select("plot_no").eq("listing_id", id).maybeSingle(),
   ]);
+  const plotNo = (priv?.plot_no as string | null | undefined) ?? null;
   if (!listing) notFound();
   const l = listing as Listing & { brokers: { full_name: string } | null };
   const canEdit = me.isAdmin || l.broker_id === me.brokerId;
@@ -41,7 +43,8 @@ export default async function EditListing({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {cover && <img src={photoUrl(cover.path)} alt="" className="a-cover" />}
         <p>{formatPKR(l.price_pkr, l.listing_type === "rent")} · {LISTING_STATUS[l.status]} · updated {formatDate(l.updated_at)}</p>
-        <p className="muted">Listed by {l.brokers?.full_name ?? "another broker"}. Only they or an admin can edit it.</p>
+        {plotNo && <p><strong>Plot no. {plotNo}</strong> <span className="small muted">(team only)</span></p>}
+        <p className="muted">Listed by {l.brokers?.full_name ?? (l.broker_id ? "another broker" : "the office (admin queue)")}. Only they or an admin can edit it.</p>
         {l.published && <Link href={`/listings/${l.id}`} className="btn btn--ghost btn--sm">View on website</Link>}
       </>
     );
@@ -65,7 +68,7 @@ export default async function EditListing({
       </div>
 
       <PhotoManager listingId={l.id} photos={(photos ?? []) as ListingPhoto[]} />
-      <ListingEditor listing={l} isAdmin={me.isAdmin} brokers={brokers ?? undefined} myBrokerId={me.brokerId} />
+      <ListingEditor listing={l} plotNo={plotNo} isAdmin={me.isAdmin} brokers={brokers ?? undefined} myBrokerId={me.brokerId} />
 
       <section className="a-card a-stack">
         <h2 className="a-h2">Delete listing</h2>

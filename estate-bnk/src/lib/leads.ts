@@ -119,6 +119,15 @@ export async function saveLead(input: LeadInput): Promise<SavedLead> {
         });
         return { id, brokerName: owner.full_name };
       }
+      // A listing with no broker (e.g. the office's own plots) goes to the admin queue.
+      if (listing && !listing.broker_id) {
+        await db.from("lead_events").insert({
+          lead_id: id,
+          type: "unassigned",
+          detail: { reason: "Listing has no broker: admin queue" },
+        });
+        return { id };
+      }
     }
 
     // Otherwise route to a broker. If routing fails, the lead is still safely saved (admin queue).

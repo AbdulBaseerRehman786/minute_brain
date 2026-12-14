@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
 import { getPublicListings } from "@/lib/listings-public";
-import { LISTING_AREAS, PROPERTY_TYPES } from "@/config/listings";
+import { LISTING_AREAS, PROPERTY_CATEGORIES, type PropertyType } from "@/config/listings";
 import { whatsappLink } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -15,8 +15,22 @@ type Search = { type?: string; property?: string; area?: string };
 
 export default async function ListingsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const f = await searchParams;
-  const listings = await getPublicListings(f);
-  const filtered = !!(f.type || f.property || f.area);
+  const category = f.property && f.property in PROPERTY_CATEGORIES ? (f.property as PropertyType) : null;
+  // Everything matching buy/rent + area; the category tabs then split it up.
+  const all = await getPublicListings({ type: f.type, area: f.area }, 300);
+  const cats = Object.keys(PROPERTY_CATEGORIES) as PropertyType[];
+  const count = (c: PropertyType) => all.filter((l) => l.property_type === c).length;
+  const listings = category ? all.filter((l) => l.property_type === category) : all;
+  const filtered = !!(f.type || category || f.area);
+  const href = (c: PropertyType | null) => {
+    const q = new URLSearchParams();
+    if (f.type) q.set("type", f.type);
+    if (c) q.set("property", c);
+    if (f.area) q.set("area", f.area);
+    const qs = q.toString();
+    return qs ? `/listings?${qs}` : "/listings";
+  };
+  const PREVIEW = 6;
   const wa = whatsappLink("Hi Estate BNK, I'm looking for a property. Can you help?");
 
   return (
@@ -40,15 +54,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
                 <option value="rent">For rent</option>
               </select>
             </div>
-            <div className="filters__field">
-              <label htmlFor="f-prop">Property type</label>
-              <select id="f-prop" name="property" className="input" defaultValue={f.property ?? ""}>
-                <option value="">Any</option>
-                {Object.entries(PROPERTY_TYPES).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
-                ))}
-              </select>
-            </div>
+            {category && <input type="hidden" name="property" value={category} />}
             <div className="filters__field">
               <label htmlFor="f-area">Area</label>
               <select id="f-area" name="area" className="input" defaultValue={f.area ?? ""}>
@@ -62,6 +68,17 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
             {filtered && <Link href="/listings" className="link-btn">Clear</Link>}
           </form>
 
+          <nav className="cat-tabs" aria-label="Property categories">
+            <Link href={href(null)} className={`cat-tab ${!category ? "is-on" : ""}`} aria-current={!category ? "page" : undefined}>
+              All <span className="cat-tab__n">{all.length}</span>
+            </Link>
+            {cats.map((c) => (
+              <Link key={c} href={href(c)} className={`cat-tab ${category === c ? "is-on" : ""}`} aria-current={category === c ? "page" : undefined}>
+                {PROPERTY_CATEGORIES[c]} <span className="cat-tab__n">{count(c)}</span>
+              </Link>
+            ))}
+          </nav>
+
           {listings.length === 0 ? (
             <div className="empty-state">
               <p className="lead">{filtered ? "No listings match those choices right now." : "New listings are being added. Check back soon."}</p>
@@ -71,12 +88,38 @@ export default async function ListingsPage({ searchParams }: { searchParams: Pro
                 {wa && <a href={wa} className="btn btn--ghost" target="_blank" rel="noopener noreferrer">WhatsApp us</a>}
               </div>
             </div>
+          ) : category ? (
+            <>
+              <h2 className="cat-heading">{PROPERTY_CATEGORIES[category]}</h2>
+              <ul className="listing-grid" role="list">
+                {listings.map((l) => (
+                  <li key={l.id}><ListingCard l={l} /></li>
+                ))}
+              </ul>
+            </>
           ) : (
-            <ul className="listing-grid" role="list">
-              {listings.map((l) => (
-                <li key={l.id}><ListingCard l={l} /></li>
-              ))}
-            </ul>
+            cats
+              .filter((c) => count(c) > 0)
+              .map((c) => {
+                const items = all.filter((l) => l.property_type === c);
+                return (
+                  <section key={c} className="cat-section" aria-labelledby={`cat-${c}`}>
+                    <div className="cat-section__head">
+                      <h2 id={`cat-${c}`} className="cat-heading">
+                        {PROPERTY_CATEGORIES[c]} <span className="muted">({items.length})</span>
+                      </h2>
+                      {items.length > PREVIEW && (
+                        <Link href={href(c)} className="text-link">See all {items.length} →</Link>
+                      )}
+                    </div>
+                    <ul className="listing-grid" role="list">
+                      {items.slice(0, PREVIEW).map((l) => (
+                        <li key={l.id}><ListingCard l={l} /></li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })
           )}
         </div>
       </section>

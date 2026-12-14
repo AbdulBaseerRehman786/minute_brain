@@ -6,7 +6,11 @@ import { confirmListing } from "../../listing-actions";
 
 export const metadata = { title: "Listings" };
 
-type Row = Listing & { photos: Pick<ListingPhoto, "thumb_path" | "sort">[]; brokers: { full_name: string } | null };
+type Row = Listing & {
+  photos: Pick<ListingPhoto, "thumb_path" | "sort">[];
+  brokers: { full_name: string } | null;
+  private: { plot_no: string | null } | null;
+};
 
 export default async function AdminListings({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const me = await requireUser();
@@ -16,7 +20,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
 
   let q = db
     .from("listings")
-    .select("*, photos:listing_photos(thumb_path, sort), brokers(full_name)")
+    .select("*, photos:listing_photos(thumb_path, sort), brokers(full_name), private:listing_private(plot_no)")
     .order("updated_at", { ascending: true })
     .limit(300);
   if (!showAll && me.brokerId) q = q.eq("broker_id", me.brokerId);
@@ -70,11 +74,12 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
                   </span>
                   <span className="a-listing__body">
                     <strong>{l.title}</strong>
+                    {l.private?.plot_no && <span className="small">Plot no. {l.private.plot_no}</span>}
                     <span className="small">{formatPKR(l.price_pkr, l.listing_type === "rent")} · {LISTING_TYPES[l.listing_type]}</span>
                     <span className="small muted">
                       {LISTING_STATUS[l.status]}
                       {!l.published && " · hidden"}
-                      {showAll && l.brokers && ` · ${l.brokers.full_name}`}
+                      {showAll && (l.brokers ? ` · ${l.brokers.full_name}` : !l.broker_id ? " · Admin queue" : "")}
                       {" · updated "}{formatDate(l.updated_at)}
                     </span>
                     {stale && <span className="a-badge a-badge--warn a-badge--inline">Needs updating</span>}

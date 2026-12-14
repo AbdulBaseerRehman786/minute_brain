@@ -11,6 +11,15 @@ export const PROPERTY_TYPES = {
 } as const;
 export type PropertyType = keyof typeof PROPERTY_TYPES;
 
+/** Headings for each category ("sub listing") on the public listings page. */
+export const PROPERTY_CATEGORIES: Record<PropertyType, string> = {
+  plot: "Plots",
+  house: "Houses & bungalows",
+  apartment: "Apartments",
+  commercial: "Commercial",
+  industrial: "Industrial & factories",
+};
+
 export const LISTING_TYPES = { sale: "For sale", rent: "For rent" } as const;
 export type ListingType = keyof typeof LISTING_TYPES;
 

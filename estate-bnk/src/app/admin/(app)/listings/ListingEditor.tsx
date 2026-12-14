@@ -16,12 +16,13 @@ import { uploadListingPhotos } from "./photo-upload";
 
 type Props = {
   listing?: Listing;
+  plotNo?: string | null;
   isAdmin: boolean;
   brokers?: { id: string; full_name: string }[];
   myBrokerId: string | null;
 };
 
-export function ListingEditor({ listing: l, isAdmin, brokers, myBrokerId }: Props) {
+export function ListingEditor({ listing: l, plotNo, isAdmin, brokers, myBrokerId }: Props) {
   const router = useRouter();
   const [state, action, pending] = useActionState<ListingFormState, FormData>(saveListing, null);
   const [type, setType] = useState(l?.property_type ?? "plot");
@@ -89,6 +90,10 @@ export function ListingEditor({ listing: l, isAdmin, brokers, myBrokerId }: Prop
           <div className="field">
             <label htmlFor="phase_block">Phase / block / street <span className="muted">(optional)</span></label>
             <input id="phase_block" name="phase_block" className="input" defaultValue={l?.phase_block ?? ""} placeholder="e.g. Zone A, Street 12" />
+          </div>
+          <div className="field">
+            <label htmlFor="plot_no">Plot / house number <span className="muted">(team only, never shown on the website)</span></label>
+            <input id="plot_no" name="plot_no" className="input" maxLength={40} defaultValue={plotNo ?? ""} placeholder="e.g. 150" />
           </div>
           <div className="field">
             <label htmlFor="size_value">Size</label>
@@ -177,8 +182,9 @@ export function ListingEditor({ listing: l, isAdmin, brokers, myBrokerId }: Prop
         {isAdmin && brokers && (
           <div className="field">
             <label htmlFor="broker_id">Broker for this listing</label>
-            <select id="broker_id" name="broker_id" className="input" defaultValue={l?.broker_id ?? myBrokerId ?? ""} required>
+            <select id="broker_id" name="broker_id" className="input" defaultValue={l ? l.broker_id ?? "none" : myBrokerId ?? ""} required>
               <option value="" disabled>Choose…</option>
+              <option value="none">No broker: enquiries go to the admin queue</option>
               {brokers.map((b) => <option key={b.id} value={b.id}>{b.full_name}</option>)}
             </select>
           </div>

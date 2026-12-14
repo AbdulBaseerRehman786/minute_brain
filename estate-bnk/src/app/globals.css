@@ -981,6 +981,56 @@ p {
 .filters .btn {
   min-height: 52px;
 }
+/* Category tabs ("sub listings") on /listings */
+.cat-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -20px 28px;
+  padding: 2px 20px;
+}
+.cat-tab {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 0.95rem;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cat-tab:hover {
+  border-color: var(--accent);
+}
+.cat-tab.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #faf9f6;
+}
+.cat-tab__n {
+  opacity: 0.6;
+  font-size: 0.85em;
+  margin-left: 2px;
+}
+.cat-section + .cat-section {
+  margin-top: 48px;
+}
+.cat-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.cat-heading {
+  font-size: 1.5rem;
+  margin: 0 0 16px;
+}
+.cat-section__head .cat-heading {
+  margin: 0;
+}
 .empty-state {
   border: 1px dashed var(--line);
   border-radius: var(--radius);
@@ -1054,7 +1104,7 @@ p {
     grid-template-columns: repeat(2, 1fr);
   }
   .filters {
-    grid-template-columns: repeat(3, 1fr) auto auto;
+    grid-template-columns: repeat(2, 1fr) auto auto;
   }
   .gallery {
     margin: 12px 0 8px;

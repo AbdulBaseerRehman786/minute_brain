@@ -72,21 +72,30 @@ export async function saveListing(_prev: ListingFormState, form: FormData): Prom
 
   // Owner: brokers always own their own listings; admins can pick any broker.
   const ownerField = s("broker_id");
-  if (me.isAdmin && ownerField) row.broker_id = ownerField;
+  if (me.isAdmin && ownerField === "none") row.broker_id = null;
+  else if (me.isAdmin && ownerField) row.broker_id = ownerField;
   else if (!id) {
     if (!me.brokerId) return { error: "Please choose which broker this listing belongs to." };
     row.broker_id = me.brokerId;
   }
 
   const db = await supabaseServer();
+  // Private: never shown on the website.
+  const plotNo = s("plot_no").slice(0, 40) || null;
+  const savePrivate = (listingId: string) =>
+    db.from("listing_private").upsert({ listing_id: listingId, plot_no: plotNo, updated_at: new Date().toISOString() });
+
   if (id) {
     const { error } = await db.from("listings").update(row).eq("id", id);
     if (error) return { error: "Couldn't save. Please try again." };
+    const { error: privError } = await savePrivate(id);
+    if (privError) return { error: "Saved, but the plot number couldn't be saved. Please try again." };
     refresh(id);
     return { ok: "Saved.", id };
   }
   const { data, error } = await db.from("listings").insert(row).select("id").single();
   if (error || !data) return { error: "Couldn't save. Please try again." };
+  if (plotNo) await savePrivate(data.id);
   refresh(data.id);
   return { ok: "Saved.", id: data.id };
 }
