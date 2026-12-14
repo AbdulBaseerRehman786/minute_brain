@@ -70,6 +70,7 @@ export const FEATURE_OPTIONS = [
   "Beach / sea-facing",
   "Cul-de-sac (gola)",
   "Facing commercial",
+  "Irregular plot",
   "Street plot",
 ];
 export const ROAD_WIDTH_OPTIONS = ["30–40 ft", "50 ft", "60 ft", "100 ft or more"];
