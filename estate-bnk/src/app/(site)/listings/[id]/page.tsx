@@ -39,6 +39,7 @@ export default async function ListingPage({ params }: { params: Promise<Params> 
     ["Area", l.area],
     ["Phase / block", l.phase_block],
     ["Size", size],
+    ["Dimensions", l.dimensions],
     ["Facing", l.facing],
     ["Location", l.features?.length ? l.features.join(", ") : null],
     ["Road width", l.road_width],

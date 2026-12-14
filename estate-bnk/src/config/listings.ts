@@ -57,6 +57,7 @@ export type Listing = {
   features: string[];
   road_width: string | null;
   paperwork: string | null;
+  dimensions: string | null;
 };
 
 /** Suggestions for the key-detail fields (any other text can be typed too). */

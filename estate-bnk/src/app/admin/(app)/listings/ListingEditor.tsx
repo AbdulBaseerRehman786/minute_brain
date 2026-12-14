@@ -133,6 +133,10 @@ export function ListingEditor({ listing: l, plotNo, isAdmin, brokers, myBrokerId
             <datalist id="facing-list">{FACING_OPTIONS.map((o) => <option key={o} value={o} />)}</datalist>
           </div>
           <div className="field">
+            <label htmlFor="dimensions">Dimensions</label>
+            <input id="dimensions" name="dimensions" className="input" maxLength={40} defaultValue={l?.dimensions ?? ""} placeholder="e.g. 120 × 150 ft" />
+          </div>
+          <div className="field">
             <label htmlFor="road_width">Road width</label>
             <input id="road_width" name="road_width" className="input" list="road-list" maxLength={40} defaultValue={l?.road_width ?? ""} placeholder="e.g. 60 ft" />
             <datalist id="road-list">{ROAD_WIDTH_OPTIONS.map((o) => <option key={o} value={o} />)}</datalist>

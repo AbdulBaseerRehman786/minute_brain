@@ -22,7 +22,7 @@ export function ListingCard({ l }: { l: PublicListing }) {
         <span className="listing-card__price">{formatPKR(l.price_pkr, l.listing_type === "rent")}</span>
         <span className="listing-card__title">{l.title}</span>
         <span className="listing-card__meta">
-          {[PROPERTY_TYPES[l.property_type], size, l.bedrooms ? `${l.bedrooms} bed` : null, [l.phase_block, l.area].filter(Boolean).join(", ")]
+          {[PROPERTY_TYPES[l.property_type], size, l.dimensions, l.bedrooms ? `${l.bedrooms} bed` : null, [l.phase_block, l.area].filter(Boolean).join(", ")]
             .filter(Boolean)
             .join(" · ")}
         </span>
