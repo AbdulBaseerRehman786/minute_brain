@@ -36,6 +36,8 @@ To go back to one of these, ask Claude: "restore the website to the saved versio
 |---|---|---|---|
 | 10 Dec 2026 | `bb09bc8` on branch `claude/estate-bnk-website-prompt-o0uf4h` | `dpl_C7WXuWDkh5Y9AFg75sQP2r7RJrhR` | Off-white/charcoal colours, size question instead of budget, Sami ur Rehman on homepage, valuation box under the 4 options, "You can pick more than one" hint, Taxes & fees page + calculator, one-second greeting |
 
+**14 Dec 2026:** Baseer asked to go back to the previous website, so the site was restored to the 10 Dec saved version. That undid the coastline scene preview (/new-home) and the "Find a Home" → "Buy or Rent a Home" rename. The scene work is kept in GitHub history (commit `5ff985a`) and can be brought back any time.
+
 The database (leads, brokers, listings, settings) isn't part of these saves: website changes don't touch it.
 
 ## Decisions made (and why)
