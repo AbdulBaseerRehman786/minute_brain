@@ -1332,6 +1332,108 @@ a.chip:hover {
   margin: 16px 0 0;
 }
 
+/* ---------- Homepage banner: the office at dusk ---------- */
+/* The photo is portrait. It is shown at the banner's full height (only road is ever cropped,
+   from the bottom), centred; on wide screens the sides show a blurred, darkened mirror of the
+   same photo (the tiny inline image below), blended into the sharp photo with soft edges. */
+.hero--banner {
+  --h: clamp(380px, 55svh, 560px);
+  position: relative;
+  padding: 0 0 8px;
+}
+.banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--h);
+  overflow: hidden;
+}
+.banner__media {
+  position: absolute;
+  inset: 0;
+  background: url("data:image/webp;base64,UklGRqgCAABXRUJQVlA4IJwCAADQHACdASrwAEsAPsFSoEq/rLSuL1qre/AYCWctgYnq+OZRgCaWn/zfz/6e6SaG/7LQhuaVXBCEOrHzAIJMuSuu0ojhWzQkUj6i2+qtbgAzpFpz+DDcVf0mKB2kUwH0V9J9qi3DgklXHcbAZeTitnDBbbmLhIa+7qslGa10Y01tpmDrwil7TDDWUrNxiVKjQSE41IXx1txy9IN43yn7tm75TlVll4CjB5ZRTGNdKnxA1z/jQupPJIjKgcxdXffv6wXjZe4uYsTNLwowYi6b/e+qGJQ/nkCNTr/8f4ua+PluBAM+WL9YTlEcWKUwXkvggAD+7WA5YAI2Y7M+S4XzQNSavKucaEVSCno9FYZorPe+E0OleFilVDKztWGhsTlwqh+QjuwRJyLk3zXwCEwN0QSlB/6ohxsXp43cTZaOzuof8m2alR7c90P7MZPyNQqz6cYUL3Dg+eS1h4NQmS3D94MZVPwk8lT092DySqr+LvSHlYMR9v/avJ/x/WimqoFNEk8l/MZflbP0dTG2O2p/VJg8fFKkeZEYlLR2TnCQtszBcDm8HYRGUEnY4wbHHIOPLHHWHjGgXwJglNBKwVcza0hcmSpmy0Inwayw0xigGOpP5xlb0ElOpppMrIpiMHki5h6bmPuILDVzZ9ExKfhRqZjNwY58dDe3yplnNbLjAhNArlOVn+A4XHEVTnZCuAAoJ3zrc2t/G0amsWPNxGDg2LxZnsj9UpH/ewL90kTP8JaB8KM3yow4ETYFL7ulX8P/ddGJufq7gLM8yRNloIWd28H4ps/o8A1A4IY9FGSXllYXzSEbXqrIDOQwTGzgIvVM1uMAW30Qv22aSTigtXdjsOvWBC7lmZmYRV7sI+Db+hYcI1kttLPpe2y/oAAAAA==") center top / auto 100% no-repeat, #3b4250;
+  transform-origin: 50% 35%;
+  animation: banner-zoom 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.banner picture {
+  display: block;
+  height: 100%;
+}
+.banner img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  margin: 0 auto;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+/* Fades: a whisper at the top (under the menu bar), and the bottom melts into the page. */
+.banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(250, 249, 246, 0.85) 0%,
+    rgba(250, 249, 246, 0) 9%,
+    rgba(250, 249, 246, 0) var(--fade-from, 60%),
+    rgba(250, 249, 246, 0.55) calc(var(--fade-from, 60%) + 8%),
+    rgba(250, 249, 246, 0.86) calc(var(--fade-from, 60%) + 20%),
+    var(--bg) 97%
+  );
+}
+.hero--banner .hero__inner {
+  position: relative;
+  padding-top: calc(var(--h) * var(--text-from, 0.7));
+}
+.hero--banner .hero__mark {
+  margin-bottom: 10px;
+}
+.hero--banner .hero__mark svg {
+  width: 56px;
+}
+.hero--banner .hero__title {
+  margin: 12px 0 18px;
+}
+.hero__cta {
+  justify-content: center;
+  margin: 0 0 16px;
+  animation: fade-up 0.7s 0.6s var(--ease) both;
+}
+.greet .hero__cta {
+  animation-delay: 1.55s;
+}
+@keyframes banner-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+@media (min-width: 700px) {
+  .hero--banner {
+    --h: clamp(460px, 66vh, 820px);
+    --fade-from: 58%;
+    --text-from: 0.64;
+  }
+  .hero--banner .hero__mark svg {
+    width: 72px;
+  }
+  .banner img {
+    width: min(100%, calc(var(--h) * 0.7507));
+    -webkit-mask-image: linear-gradient(to right, transparent 2%, #000 24%, #000 76%, transparent 98%);
+    mask-image: linear-gradient(to right, transparent 2%, #000 24%, #000 76%, transparent 98%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner__media {
+    animation: none;
+  }
+}
+
 /* ---------- Greeting: one second, first homepage view per session ---------- */
 .greet-layer,
 .greet-text {

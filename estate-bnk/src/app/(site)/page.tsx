@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BucketCards } from "@/components/BucketCards";
 import { ListingCard } from "@/components/ListingCard";
 import { getPublicListings } from "@/lib/listings-public";
-import { LogoMark, Wordmark } from "@/components/Logo";
+import { LogoMark } from "@/components/Logo";
 import { Detail } from "@/components/Placeholder";
 import { Icon } from "@/components/Icon";
 import { Greeting } from "@/components/Greeting";
@@ -40,17 +40,48 @@ export default async function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd()) }} />
 
       <Greeting />
-      <section className="hero">
+      <section className="hero hero--banner">
+        <div className="banner">
+          <div className="banner__media">
+            <picture>
+              <source
+                type="image/avif"
+                srcSet="/brand/office-dusk-480.avif 480w, /brand/office-dusk-720.avif 720w, /brand/office-dusk-864.avif 864w"
+                sizes="(min-width: 700px) 50vh, 100vw"
+              />
+              <source
+                type="image/webp"
+                srcSet="/brand/office-dusk-480.webp 480w, /brand/office-dusk-720.webp 720w, /brand/office-dusk-864.webp 864w"
+                sizes="(min-width: 700px) 50vh, 100vw"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/office-dusk.jpg"
+                alt="The Estate BNK office at dusk: a five-storey glass building with its lit entrance and arched ground-floor windows, Karachi"
+                width={864}
+                height={1151}
+                fetchPriority="high"
+                loading="eager"
+                decoding="async"
+              />
+            </picture>
+          </div>
+        </div>
         <div className="container hero__inner">
           <div className="hero__mark">
             <LogoMark size={132} animate />
             <p className="greet-text" aria-hidden="true">Welcome</p>
           </div>
-          <Wordmark className="hero__wordmark" />
           <p className="eyebrow hero__bnk">{site.bnk}</p>
           <h1 className="hero__title">
             Karachi real estate, with {site.yearsExperience}&nbsp;years of experience behind every deal.
           </h1>
+          <div className="cta-row hero__cta">
+            <a href="#buckets" className="btn btn--primary">
+              How can we help? <Icon name="arrow" size={18} />
+            </a>
+            <Link href="/listings" className="btn btn--ghost">See listings</Link>
+          </div>
           <p className="lead muted">Specialists in DHA Phase&nbsp;8, DHA and Clifton.</p>
         </div>
       </section>
