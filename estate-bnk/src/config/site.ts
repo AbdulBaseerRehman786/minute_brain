@@ -37,7 +37,8 @@ export const site = {
 
   // To be supplied:
   founderName: "Sami ur Rehman",
-  whatsappNumber: placeholder("Main WhatsApp number, e.g. 923001234567"),
+  // Set in Vercel (Settings → Environment Variables → NEXT_PUBLIC_WHATSAPP_NUMBER), not in this public repo.
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || placeholder("Main WhatsApp number, e.g. 923001234567"),
   phone: placeholder("Office phone number"),
   email: placeholder("Office email address"),
   address: placeholder("Office address"),

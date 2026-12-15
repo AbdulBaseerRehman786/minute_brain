@@ -229,7 +229,7 @@ Pakistan rate per Meta's pricing as reported Sept–Oct 2026 (utility messages a
 
 Everything below currently appears as a placeholder. Edit `src/config/site.ts`, or just send them to Claude.
 
-- [ ] **Main WhatsApp number** (with country code, e.g. 92 300 1234567). Until this is set, the WhatsApp buttons show a dashed "not supplied" circle.
+- [x] **Main WhatsApp number**: supplied 15 Dec 2026; stored only in Vercel as `NEXT_PUBLIC_WHATSAPP_NUMBER` (not in this repo). Was: (with country code, e.g. 92 300 1234567). Until this is set, the WhatsApp buttons show a dashed "not supplied" circle.
 - [ ] **Office address**
 - [ ] **Office phone number**
 - [ ] **Office email address**
